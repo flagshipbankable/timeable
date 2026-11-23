@@ -7,8 +7,8 @@ import { timelineProblem } from './timeline.js';
 const DB_NAME = 'timeable';
 export const SCHEMA_VERSION = 1;
 
-// Stores created in schema version 1. Entries and portal marks are unused
-// until Phases 3 and 4, but they exist now so no migration is needed then.
+// Stores created in schema version 1. They were all made at once so later
+// phases needed no migration (entries from 0.3, portal marks from 0.5).
 const STORES = {
   meta: { keyPath: 'key' },
   codebook: { keyPath: 'id' },
@@ -186,6 +186,13 @@ export async function listEntriesForDate(workDate) {
   return all.filter((e) => !e.deleted);
 }
 
+// Every entry with a work date from `from` through `to` (YYYY-MM-DD).
+export async function listEntriesBetween(from, to) {
+  const all = await run(['entries'], 'readonly', (tx) =>
+    req(tx.objectStore('entries').index('workDate').getAll(IDBKeyRange.bound(from, to))));
+  return all.filter((e) => !e.deleted);
+}
+
 export async function getEntry(id) {
   return run(['entries'], 'readonly', (tx) => req(tx.objectStore('entries').get(id))).then((r) => r || null);
 }
@@ -246,6 +253,42 @@ export async function undoChanges(undo) {
     if (error instanceof StaleError) throw new Error('Can\u2019t undo: that time has changed since.');
     throw new Error(`Can\u2019t undo: ${error.message.replace(/^Not saved: /, '')}`);
   }
+}
+
+// ---- Portal checkmarks and edited activity summaries
+// One record per portal line, keyed "<workDate>|<line key>". Fields:
+// workDate, lineKey, entered, enteredAt, snapshot (the line as it was when
+// checked), summary (edited text, or null for the built one), summaryFrom
+// (the built text the edit started from), updatedAt, deleted. Clearing one
+// marks it deleted instead of removing it, so the change syncs.
+
+const marksRange = (from, to) => IDBKeyRange.bound(`${from}|`, `${to}|￿`);
+
+export async function listPortalMarks(from, to = from) {
+  const all = await run(['portalMarks'], 'readonly', (tx) => req(tx.objectStore('portalMarks').getAll(marksRange(from, to))));
+  return all.filter((m) => !m.deleted);
+}
+
+export async function savePortalMark(mark) {
+  const record = {
+    workDate: mark.workDate,
+    lineKey: mark.lineKey,
+    key: `${mark.workDate}|${mark.lineKey}`,
+    entered: Boolean(mark.entered),
+    enteredAt: mark.entered ? mark.enteredAt || now() : null,
+    snapshot: mark.entered ? mark.snapshot || null : null,
+    summary: typeof mark.summary === 'string' ? mark.summary : null,
+    summaryFrom: typeof mark.summary === 'string' ? mark.summaryFrom ?? null : null,
+    deleted: Boolean(mark.deleted),
+    createdAt: mark.createdAt || now(),
+    updatedAt: now(),
+  };
+  await run(['portalMarks', 'meta'], 'readwrite', (tx) => {
+    queue(tx, 'portalMarks', record.key, record.updatedAt);
+    return req(tx.objectStore('portalMarks').put(record));
+  });
+  changed('portalMarks');
+  return record;
 }
 
 // ---- Backup

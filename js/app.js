@@ -1,7 +1,7 @@
 // timeable: app start-up, navigation, and banners.
 
 import { icons } from './icons.js';
-import { esc, isIOS, isStandalone, prefs, toast, todayLabel } from './ui.js';
+import { esc, focusedKey, isIOS, isStandalone, prefs, restoreFocus, toast, todayLabel } from './ui.js';
 import { formatDay, formatTime, localDate } from './time.js';
 import { onMerged, onStatus, startSync } from './sync.js';
 import { refreshRunning, startRunningBar } from './running.js';
@@ -41,18 +41,39 @@ function currentView() {
   return VIEWS.find((v) => v.id === id) || SUB_VIEWS.find((v) => v.id === id) || VIEWS[0];
 }
 
+let showCount = 0;
+
 function show({ moveFocus }) {
   const entry = currentView();
   const main = $('#view');
+  const ticket = ++showCount;
   // Each render gets a fresh container. If Josh switches screens before a
   // slow screen finishes loading, it fills a container that's no longer
   // shown instead of overwriting the new screen.
   const container = document.createElement('div');
-  main.replaceChildren(container);
+  // Opening a screen shows it right away. Redrawing the same screen after a
+  // change (like ticking a portal line) keeps the old copy on screen until
+  // the new one is ready, then swaps them, so the page doesn't go blank and
+  // jump back to the top. Focus goes back to the same button.
+  const redraw = !moveFocus && main.firstElementChild;
+  const focusKey = redraw ? focusedKey(main) : null;
+  if (redraw) {
+    container.hidden = true;
+    main.append(container);
+  } else {
+    main.replaceChildren(container);
+  }
+  const done = () => {
+    if (!redraw) return;
+    if (ticket !== showCount) { container.remove(); return; }
+    for (const old of [...main.children]) if (old !== container) old.remove();
+    container.hidden = false;
+    restoreFocus(container, focusKey);
+  };
   Promise.resolve(entry.view.render(container)).catch((error) => {
     console.error(error);
     container.innerHTML = '<section class="card"><h2>Something went wrong</h2><p>This screen didn’t load. Try again, and if it keeps happening, export a backup and report it.</p></section>';
-  });
+  }).finally(done);
   const navId = entry.nav || entry.id;
   document.querySelectorAll('[data-nav]').forEach((a) => {
     if (a.dataset.nav === navId) a.setAttribute('aria-current', 'page');

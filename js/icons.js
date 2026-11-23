@@ -26,4 +26,7 @@ export const icons = {
   play: (s) => svg('<path d="M8 5.5v13l10.5-6.5z"/>', s),
   clockPlus: (s) => svg('<circle cx="11" cy="12" r="7.5"/><path d="M11 8v4l2.5 1.5"/><path d="M19 3v4M17 5h4"/>', s),
   shield: (s) => svg('<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', s),
+  copy: (s) => svg('<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>', s),
+  check: (s) => svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', s),
+  edit: (s) => svg('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', s),
 };

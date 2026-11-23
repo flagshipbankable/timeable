@@ -75,6 +75,44 @@ export function shortDate(value) {
 
 export const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 
+// Copies text to the clipboard. Must be called straight from a tap or click
+// (Safari only allows it during one). Falls back to the older copy command
+// if the Clipboard API isn't available. Resolves true if it worked.
+export async function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to the older way.
+    }
+  }
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.setAttribute('readonly', '');
+  box.style.position = 'fixed';
+  box.style.opacity = '0';
+  document.body.append(box);
+  box.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  box.remove();
+  return ok;
+}
+
+// The data-focus name of whatever has focus inside el, so a redrawn screen
+// can put focus back on the same button.
+export function focusedKey(el) {
+  const active = document.activeElement;
+  return active && el && el.contains(active) && active.dataset ? active.dataset.focus || null : null;
+}
+
+export function restoreFocus(el, key) {
+  if (!key || !el) return;
+  const target = [...el.querySelectorAll('[data-focus]')].find((x) => x.dataset.focus === key);
+  if (target) target.focus({ preventScroll: true });
+}
+
 // Small settings in localStorage. It can be missing or throw (private
 // browsing, storage limits), so failures fall back quietly.
 export const prefs = {

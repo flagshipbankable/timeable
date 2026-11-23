@@ -11,8 +11,11 @@ GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers
 are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to
 create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work
 Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it
-with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK.
-Phase 5 starts when Josh says go.
+with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh
+set up the data repo and confirmed sync works on both devices (Nov 23).
+Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go
+(lines per task) and published Nov 23 on his OK; waiting for his check on
+the iPhone and work laptop.
 
 ## 1. Overview
 
@@ -23,8 +26,8 @@ Phase 5 starts when Josh says go.
 - **Who uses it:** the owner only, for now (decided Nov 19). Coworkers are set
   aside.
 - **Devices:** iPhone (main, installed from the Home Screen) and a work laptop
-  browser (where time gets entered into the portal). Sync between them comes
-  in Phase 4.
+  browser (where time gets entered into the portal), kept in step by sync
+  (Phase 4).
 - **Replaces:** an earlier version built on another platform. That version
   stays in use until this one has sync.
 - **Version 1 is done when:** logging on the phone and entering a full week
@@ -123,14 +126,27 @@ hours**, **Preparation hours**, **Miles**, **Destination** (optional),
   expenses.
 
 **Day view: "Ready for the portal"**
-- One **portal line** per task per day (approved). Sessions are logged to the
+- One **portal line** per task per day (approved; Josh confirmed per task, not
+  per code, Nov 23). A portal line has one service code and one client, so
+  sessions with a different client (or a code changed mid-day) make their own
+  line. One-off entries group by their name. Sessions are logged to the
   exact minute. All of a task's sessions that day are added up, and only that
   total gets rounded. Example: a 4-minute call, a 20-minute call, and 90
   minutes of calls under one task make one line of 114 minutes, which
   becomes 2.00 hours.
 - Each line shows client, service code, rounded hours, travel, prep, miles,
-  expenses, and an activity summary built from the task's default plus that
-  day's notes.
+  destination, and expenses (the last five only when used), and an activity
+  summary built from the task's default plus that day's notes.
+- **Building the summary** (Josh, Nov 23): each line of each session's notes
+  is one item, in time order, with repeats removed (ignoring case and a
+  trailing period). If every item is short (six words or fewer, not a
+  sentence), they're listed after the task's summary with commas and "and":
+  "Calls with" + three names → "Calls with Name A, Name B, and Name C". If
+  any item is longer, they're joined with semicolons after the summary as its
+  own sentence. Items containing commas are separated with semicolons.
+- The summary can be edited for that one line on that day. The edit is kept
+  until reset ("Use the built text"); if the day's notes change afterward,
+  the line says so.
 - **Rounding (approved):** round each line's total to the nearest quarter hour.
   Exactly halfway (7.5 minutes past a quarter) rounds up.
 - A line that rounds to 0.00 (under 7.5 minutes for the day) stays visible
@@ -138,17 +154,31 @@ hours**, **Preparation hours**, **Miles**, **Destination** (optional),
   to do with it.
 - Client on a line: the task's default, unless sessions that day used a
   different client. Different clients make separate lines.
-- Copy buttons for each field, and a checkmark for "entered in portal" on each
-  line.
-- If an entered line changes later, ask whether to keep the checkmark.
+- Copy buttons for each field (the service code button copies the number
+  only), and a checkmark for "entered in portal" on each line. Copying uses
+  the Clipboard API straight from the tap, with the older copy command as a
+  fallback.
+- If an entered line changes later, it says what changed (for example
+  "Hours: 1.00 → 1.25") and asks: Keep checkmark or Uncheck.
+- If an entered line disappears (its sessions were moved, recoded, or
+  deleted), a notice names it so the portal can be fixed, with Clear.
+- Lines needing a look: rounds to 0.00, no service code, no activity summary
+  (until entered), or changed since entered.
+- Each line lists the sessions behind it (time, length, notes); tapping one
+  opens it to edit. The day's full session list stays below the lines.
+- While a timer runs on the day, the lines redraw each minute.
 - Day header shows Billable / Non-billable / Total from the rounded lines,
   exactly as the portal will show them, plus the unrounded total for
   comparison.
 
 **Week view**
-- Each day's total, with checkmark progress per day.
+- Each day's rounded total, with checkmark progress per day (the row fills as
+  lines are entered) and a count of lines to check. Tap a day to open it.
 - Weekly totals matching the payroll export, measured against a 40-hour target
-  (Monday–Sunday).
+  (Monday–Sunday): Billable, Non-billable, Hours (billable plus
+  non-billable), Travel, Prep, Total (Hours plus Travel and Prep), Expenses,
+  and Miles, plus the exact total. Previous weeks via the arrows.
+  *(The Total definition is Claude's reading of the export; Josh to confirm.)*
 
 **Sync between iPhone and laptop** (Phase 4; plan drafted Nov 19)
 - Each device saves every change locally first, with the same
@@ -231,6 +261,8 @@ soft Google-colored light, with these rules:
 - Suggestions from recently typed client names.
 - Export in the payroll spreadsheet's layout.
 - Reminders, such as "timer still running at 6 PM."
+- Copying a day's lines and notes for an AI assistant to polish (Josh, Nov 23:
+  leave out for now).
 
 ### Not doing
 - Sending anything to the portal directly. It has no import.
@@ -271,8 +303,12 @@ soft Google-colored light, with these rules:
 | codebook | version, importedAt, codes[] {code, label, billable, active}, clients[] |
 | task | id, name, code, client, summary, favorite, updatedAt, deleted |
 | entry | id, workDate, start, end (empty while running), taskId, taskName, code, codeLabel, billable, client, notes, travelHours, prepHours, miles, destination, expenses, updatedAt, deleted |
-| portalMark | workDate + line key, entered, enteredAt, updatedAt |
+| portalMark | key (workDate + line key), workDate, lineKey, entered, enteredAt, snapshot (the line as entered), summary (edited text or null), summaryFrom, updatedAt, deleted |
 | settings | week start, weekly target |
+
+Portal marks gained their fields in 0.5.0. Nothing wrote portal marks before
+0.5.0, so no migration was needed; schema version stays 1. Sync and backups
+already carried the store.
 
 Sync bookkeeping lives in the existing `meta` store, so Phase 4 needed no
 change to saved records and no migration: `sync` (repo, token, `cryptoKey`,
@@ -297,6 +333,7 @@ timeable/
 ├── js/icons.js             inline SVG icons
 ├── js/time.js              local dates, weeks, durations, time formats
 ├── js/entries.js           entry copies from tasks, totals, overlap checks
+├── js/portal.js            portal lines: grouping, rounding, summaries, checkmarks, totals
 ├── js/fields.js            shared form fields: code, client, extras
 ├── js/entry-forms.js       start options, one-off timer, past time, edit
 ├── js/running.js           the "On the clock" bar and live timer
@@ -322,7 +359,10 @@ offline.
 - Plain JavaScript modules, small functions, comments that explain why.
 - One job per file. `store.js` is the only file that touches saved data.
 - Time math uses exact timestamps. Rounding happens only when building portal
-  lines.
+  lines (`js/portal.js`).
+- When saved data changes, the current screen is redrawn off to the side and
+  swapped in when ready, so the page doesn't jump to the top; buttons with a
+  `data-focus` name get focus back after the swap.
 
 ## 7. Working rules
 
@@ -401,14 +441,22 @@ the ability to reach, client names, client data, or client information.
       couldn't run from the workspace (its proxy blocks them); Josh's first
       setup is their first real run.
 - [x] 0.4.1: Work Hub look (Josh asked Nov 20); 0.4.2: icon tweak
-- [ ] Josh: create the private data repo and its token (steps from Claude)
-- [ ] Josh's check on the iPhone and work laptop together
+- [x] Josh: create the private data repo and its token (steps from Claude)
+- [x] Josh's check on the iPhone and work laptop together (Nov 23: working)
 
 ### Phase 5 — Ready for the portal — 0.5.0
-- [ ] Day view with portal lines, rounding, copy buttons, entered checkmarks
-- [ ] Billable / Non-billable / Total header
-- [ ] Week view with payroll-style totals
-- [ ] Test: a sample week matches hand-calculated totals
+- [x] Plan agreed with Josh (Nov 23): lines per task, notes combined into
+      one sentence, editable summary, sessions under each line, no AI step
+- [x] Day view with portal lines, rounding, copy buttons, entered checkmarks
+- [x] Billable / Non-billable / Total header, with the exact total
+- [x] Changed-since-entered prompt; gone-line notice
+- [x] Week view with payroll-style totals
+- [x] Test: a sample week matches hand-calculated totals; rounding checked
+      for every minute from 0 to 600; summary rules (5 unit groups)
+- [x] Test: browser checks at phone, 360 px, and desktop (44: copy, checkmarks,
+      no jump, focus, edits, changes, gone lines, sync queue and merge, reload,
+      offline); upgrade from live 0.4.2 (8); other screens' redraws (8)
+- [ ] Josh's check on the iPhone and work laptop
 
 ### Coworkers — set aside Nov 19
 - [ ] Only if Josh brings it back: plan sign-in, sync service, shared code book
@@ -446,3 +494,12 @@ the ability to reach, client names, client data, or client information.
 - 0.4.2 — Nov 20, 2026 — Icon tweak: the hourglass carries the Google colors,
   the "t" is bright white, and the background is plain dark (no glow or
   ring). No other changes.
+- 0.5.0 — Nov 23, 2026 — Ready for the portal. The Day screen shows one line
+  per task, rounded to the quarter hour, with copy buttons for each field,
+  an activity summary built from the task's summary and the day's notes
+  (editable), and an "entered in portal" checkmark that syncs. Lines that
+  round to 0.00, lack a code or summary, or change after being entered are
+  flagged. The Week screen shows each day's total and progress, and payroll
+  totals against 40 hours. Saving no longer makes the screen jump to the
+  top. Portal marks gained new fields (no migration needed). No change to
+  connections.

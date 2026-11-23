@@ -6,9 +6,9 @@ accurately.
 
 **Live app:** https://flagshipbankable.github.io/timeable/
 
-**Status:** early build. The code book, tasks, backups, the timer, and sync
-between devices work. The portal view (rounded lines with copy buttons) and
-weekly totals arrive next. See `CLAUDE.md` for the full plan.
+**Status:** in use. The code book, tasks, backups, the timer, sync between
+devices, the portal view (one rounded line per task with copy buttons and
+"entered" checkmarks), and weekly totals work. See `CLAUDE.md` for the plan.
 
 ## Install on iPhone
 
