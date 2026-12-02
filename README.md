@@ -1,8 +1,11 @@
+### `README.md`
+
+```markdown
 # timeable
 
-A running work-time log. Tap a task to clock in as the day goes, then use the
-day's view to enter time into an office timesheet portal quickly and
-accurately.
+A running work-time log. Press and hold a task to clock in as the day goes,
+then use the day's view to enter time into an office timesheet portal quickly
+and accurately.
 
 **Live app:** https://flagshipbankable.github.io/timeable/
 
@@ -36,4 +39,4 @@ Settings → Sync.
 
 Plain HTML, CSS, and JavaScript, with no build step, hosted on GitHub Pages.
 The font is a trimmed copy of Google Sans Flex (SIL Open Font License 1.1),
-included in `fonts/` with its license. Built with Claude.
+included in `fonts/` with its license.
