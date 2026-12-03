@@ -7,8 +7,10 @@
 import { esc, toast } from './ui.js';
 import * as store from './store.js';
 import { entryMs, formatClock, formatHM, formatTime } from './time.js';
-import { openEntryForm } from './entry-forms.js';
+import { confirmWarnings, openEntryForm } from './entry-forms.js';
 import { floorMinute, planFinish } from './timeline.js';
+import { entryWarnings, timeWarnings } from './warnings.js';
+import { icons } from './icons.js';
 
 let running = null;
 let timer = null;
@@ -29,6 +31,20 @@ function tick() {
     const add = el.dataset.running === 'yes' ? ms : 0;
     el.textContent = el.dataset.live === 'clock' ? formatClock(ms) : formatHM(base + add);
   });
+  updateBarWarning(nowMs);
+}
+
+// A quiet tag on the bar once the running session is over 2 hours or runs
+// outside Mon–Fri 7 AM–5 PM. Checked every tick, so it appears on time.
+let shownWarning = '';
+function updateBarWarning(nowMs) {
+  const tag = document.querySelector('#running .running-warn');
+  if (!tag) return;
+  const text = running ? entryWarnings(running, nowMs).map((w) => w.short).join(' · ') : '';
+  if (text === shownWarning && tag.hidden === !text) return;
+  shownWarning = text;
+  tag.hidden = !text;
+  tag.innerHTML = text ? `${icons.warn(12)} ${esc(text)}` : '';
 }
 
 function startTicker() {
@@ -52,7 +68,8 @@ function renderBar() {
   el.hidden = false;
   el.innerHTML = `<div class="running-inner">
       <div class="running-text">
-        <p class="running-label"><span class="pulse" aria-hidden="true"></span>On the clock <span class="running-since">since ${esc(formatTime(running.start))}</span></p>
+        <p class="running-label"><span class="pulse" aria-hidden="true"></span>On the clock <span class="running-since">since ${esc(formatTime(running.start))}</span>
+          <span class="tag tag-warn running-warn" hidden></span></p>
         <p class="running-name">${esc(running.taskName)}</p>
       </div>
       <p class="running-clock" data-live="clock" aria-label="Time on this session">${formatClock(entryMs(running, Date.now()))}</p>
@@ -63,15 +80,31 @@ function renderBar() {
     </div>`;
   el.querySelector('[data-bar="edit"]').addEventListener('click', () => openEntryForm({ entry: running }));
   el.querySelector('[data-bar="finish"]').addEventListener('click', finishNow);
+  shownWarning = '';
+  updateBarWarning(Date.now());
 }
 
 // Finish ends the timer at the current minute. Under a minute isn't kept.
+// A session that's over 2 hours or outside the usual hours asks first, with
+// "Edit times" to fix it in the Edit current session form.
 export async function finishNow() {
   const entry = running;
   if (!entry) return;
   try {
-    const fresh = await store.getEntry(entry.id);
+    let fresh = await store.getEntry(entry.id);
     if (!fresh || fresh.end || fresh.deleted) return;
+    const warnings = timeWarnings(Date.parse(fresh.start), Math.max(Date.parse(fresh.start), floorMinute(Date.now())));
+    if (warnings.length) {
+      const answer = await confirmWarnings(warnings, {
+        lead: `${fresh.taskName}, running since ${formatTime(fresh.start)}.`,
+        okLabel: 'Finish as is', editLabel: 'Edit times', backLabel: 'Cancel',
+      });
+      if (answer === 'edit') { openEntryForm({ entry: fresh }); return; }
+      if (answer !== 'ok') return;
+      // The question may have stayed open a while; finish what's saved now.
+      fresh = await store.getEntry(entry.id);
+      if (!fresh || fresh.end || fresh.deleted) return;
+    }
     const plan = planFinish(fresh, floorMinute(Date.now()));
     const result = await store.applyChanges(plan.changes);
     const message = plan.tooShort

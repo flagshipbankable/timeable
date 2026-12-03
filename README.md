@@ -1,6 +1,3 @@
-### `README.md`
-
-```markdown
 # timeable
 
 A running work-time log. Press and hold a task to clock in as the day goes,
@@ -39,4 +36,4 @@ Settings → Sync.
 
 Plain HTML, CSS, and JavaScript, with no build step, hosted on GitHub Pages.
 The font is a trimmed copy of Google Sans Flex (SIL Open Font License 1.1),
-included in `fonts/` with its license.
+included in `fonts/` with its license. Built with Claude.

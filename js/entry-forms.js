@@ -12,11 +12,12 @@ import {
 } from './fields.js';
 import { CUSTOM_NAME, customEntry, entryFromTask, readExtras } from './entries.js';
 import {
-  addDays, entryMs, formatDay, formatHM, formatTime, isValidWorkDate, localDate, parseDateTimeInput,
+  addDays, entryMs, formatDay, formatHM, formatRange, formatTime, isValidWorkDate, localDate, parseDateTimeInput,
   rangeProblem, timeInputValue,
 } from './time.js';
 import { MINUTE, floorMinute, planDelete } from './timeline.js';
 import { adjustedSummary, previewText, saveTime } from './adjust.js';
+import { timeWarnings } from './warnings.js';
 import { openTaskForm, sortTasks } from './views/tasks.js';
 
 const CUSTOM_TASK = '__custom__';
@@ -58,6 +59,44 @@ function showPreview(el, preview) {
   el.innerHTML = preview ? `${preview.tone === 'warn' ? icons.warn(18) : icons.desk(18)}<span>${esc(preview.text)}</span>` : '';
 }
 
+// ---- Unusual-time warnings (over 2 hours, or outside Mon–Fri 7 AM–5 PM)
+
+// Turns the time boxes red and shows what's unusual, while the form is open.
+function showWarnings(el, fields, warnings) {
+  fields.forEach((f) => f.classList.toggle('is-warn-time', warnings.length > 0));
+  el.hidden = !warnings.length;
+  el.innerHTML = warnings.length
+    ? `${icons.warn(18)}<span>${warnings.map((w) => esc(w.text)).join(' ')}</span>` : '';
+}
+
+// "Are you sure?" before saving unusual time. Resolves 'ok', 'edit' (only
+// when editLabel is given), or null for going back.
+export function confirmWarnings(warnings, { lead, okLabel, editLabel = '', backLabel = 'Go back' }) {
+  return new Promise((resolve) => {
+    let answer = null;
+    openSheet({
+      title: 'Are you sure?',
+      bodyHtml: `<div class="form">
+          ${lead ? `<p class="sheet-sub">${esc(lead)}</p>` : ''}
+          <ul class="warn-list">${warnings.map((w) => `<li>${icons.warn(18)}<span>${esc(w.text)}</span></li>`).join('')}</ul>
+          <p class="muted small">You can still save it. This is just a check.</p>
+          <div class="button-row">
+            <button class="button" type="button" data-answer="ok">${esc(okLabel)}</button>
+            ${editLabel ? `<button class="button button-soft" type="button" data-answer="edit">${esc(editLabel)}</button>` : ''}
+            <button class="button button-soft" type="button" data-answer="back" autofocus>${esc(backLabel)}</button>
+          </div>
+        </div>`,
+      onMount(sheet, close) {
+        sheet.querySelectorAll('[data-answer]').forEach((b) => b.addEventListener('click', () => {
+          answer = b.dataset.answer === 'back' ? null : b.dataset.answer;
+          close();
+        }));
+      },
+      onClose: () => resolve(answer),
+    });
+  });
+}
+
 // Quick times: "Now", "5 min ago", ... They fill a time box.
 const CHIPS = [[0, 'Now'], [5, '5 min ago'], [10, '10 min ago'], [15, '15 min ago']];
 const chipsHtml = (label, pressed = 0) => `<div class="chips" role="group" aria-label="${esc(label)}">${CHIPS.map(([m, text]) =>
@@ -90,20 +129,33 @@ const notesField = (value = '') => `<label>Notes<span class="hint">Optional. Add
 const startFieldsHtml = () => `<div class="start-at">
     <label>Start at<input name="startAt" type="time" value="${timeInputValue(new Date())}" required></label>
     ${chipsHtml('Quick start times')}
+    <p class="time-warn" aria-live="polite" hidden></p>
     <p class="conflict-hint" aria-live="polite" hidden></p>
   </div>`;
 
 function wireStart(sheet, form, entries, buildEntry) {
   let followNow = true;
   const hint = sheet.querySelector('.start-at .conflict-hint');
+  const warn = sheet.querySelector('.start-at .time-warn');
+  // A timer started now runs from the start time to now, so that's what's checked.
+  const warningsFor = (start) => (start ? timeWarnings(start.getTime(), Math.max(start.getTime(), floorMinute(Date.now()))) : []);
   const refresh = () => {
     const { start } = readStart(form.startAt, followNow);
     showPreview(hint, start ? previewText(buildEntry(start), entries, Date.now(), 'start') : null);
+    showWarnings(warn, [form.startAt], warningsFor(start));
   };
   wireChips(sheet.querySelector('.start-at .chips'), form.startAt, (minutes) => { followNow = minutes === 0; refresh(); });
   form.startAt.addEventListener('input', () => { followNow = false; refresh(); });
   refresh();
-  return { read: () => readStart(form.startAt, followNow) };
+  return {
+    read: () => readStart(form.startAt, followNow),
+    // Asks "Are you sure?" when the start looks unusual. True to go ahead.
+    async confirm(start) {
+      const warnings = warningsFor(start);
+      if (!warnings.length) return true;
+      return (await confirmWarnings(warnings, { lead: `Starting at ${formatTime(start)}.`, okLabel: 'Start anyway' })) === 'ok';
+    },
+  };
 }
 
 // ---- The ⋯ button on a Desk row
@@ -143,6 +195,7 @@ export async function openStartSheet(task, codebook, tasks) {
         if (startError) return error.show(startError, form.startAt);
         const client = readClient(form);
         if (client === null) return error.show('Type the client’s name, or pick another option.', form.customClient);
+        if (!(await start.confirm(s))) return;
         try {
           const saved = await startSession(entryFromTask(task, codebook, { start: s, client, notes: form.notes.value.trim() }));
           if (saved) close();
@@ -191,6 +244,7 @@ export async function openCustomStart(codebook) {
         const entry = customEntry(codebook, {
           name: form.customName.value, code: form.code.value, client, notes: form.notes.value.trim(), start: s,
         });
+        if (!(await start.confirm(s))) return;
         try {
           const saved = await startSession(entry);
           if (saved) close();
@@ -275,8 +329,9 @@ export async function openEntryForm({ entry = null, workDate, taskId } = {}) {
           <label>Start<input name="startTime" type="time" value="${esc(init.start)}" required></label>
           <label>End<input name="endTime" type="time" value="${esc(init.end)}"></label>
         </div>
-        ${isRunning ? `<div class="end-chips"><p class="chips-label">Finish at</p>${chipsHtml('Quick finish times', -1)}</div>` : ''}
+        ${isRunning ? `<div class="start-chips"><p class="chips-label">Start at</p>${chipsHtml('Quick start times', -1)}</div>` : ''}
         <p class="time-hint muted small" aria-live="polite"></p>
+        <p class="time-warn" aria-live="polite" hidden></p>
         <p class="conflict-hint" aria-live="polite" hidden></p>
         ${notesField(e.notes)}
         ${extrasFieldsHtml(e)}
@@ -297,6 +352,20 @@ export async function openEntryForm({ entry = null, workDate, taskId } = {}) {
       const error = formError(sheet);
       const hint = sheet.querySelector('.time-hint');
       const conflict = sheet.querySelector('#entry-form > .conflict-hint');
+      const warn = sheet.querySelector('#entry-form > .time-warn');
+      // Unusual-time warnings for the times as typed. A running session is
+      // checked from its start to now.
+      const warningsNow = () => {
+        const times = readTimes(form, init, entry);
+        if (times.error || (!times.end && !isRunning)) return [];
+        const nowMs = floorMinute(Date.now());
+        const startMs = times.start.getTime();
+        return timeWarnings(startMs, times.end ? times.end.getTime() : Math.max(startMs, nowMs));
+      };
+      // New time, or times that were changed, get the "Are you sure?" check.
+      // Saving other fields of an unusual session doesn't ask again.
+      const timesChanged = () => isNew || form.workDate.value !== init.date
+        || form.startTime.value !== init.start || form.endTime.value !== init.end;
       wireClientFields(form);
       sheet.querySelector('[data-close]').addEventListener('click', close);
 
@@ -324,6 +393,7 @@ export async function openEntryForm({ entry = null, workDate, taskId } = {}) {
         }
         const c = candidate();
         showPreview(conflict, c ? previewText(c, allEntries, Date.now()) : null);
+        showWarnings(warn, [form.startTime, form.endTime], warningsNow());
       };
 
       form.task.addEventListener('change', () => {
@@ -338,8 +408,12 @@ export async function openEntryForm({ entry = null, workDate, taskId } = {}) {
         form[name].addEventListener('input', refresh);
         form[name].addEventListener('change', refresh);
       });
-      const endChips = sheet.querySelector('.end-chips .chips');
-      if (endChips) wireChips(endChips, form.endTime, refresh);
+      // Editing the running session: quick chips move its start (Josh, Dec 3).
+      // They're relative to now, so they also set the date to today.
+      const startChips = sheet.querySelector('.start-chips .chips');
+      if (startChips) {
+        wireChips(startChips, form.startTime, () => { form.workDate.value = localDate(); refresh(); });
+      }
       refresh();
 
       form.addEventListener('submit', async (ev) => {
@@ -367,6 +441,13 @@ export async function openEntryForm({ entry = null, workDate, taskId } = {}) {
 
         const extras = readExtras(extrasFromForm(form));
         if (extras.errors.length) return error.show(extras.errors[0]);
+
+        const warnings = timesChanged() ? warningsNow() : [];
+        if (warnings.length) {
+          const what = times.end ? formatRange(times.start.getTime(), times.end.getTime()) : `Running since ${formatTime(times.start)}`;
+          const ok = await confirmWarnings(warnings, { lead: `${what}.`, okLabel: isNew ? 'Add anyway' : 'Save anyway' });
+          if (ok !== 'ok') return;
+        }
 
         let taskFields;
         if (isCustom) taskFields = { taskId: null, taskName: form.customName.value.trim() || CUSTOM_NAME };

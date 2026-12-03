@@ -1,8 +1,8 @@
 # timeable — CLAUDE.md
 
-Spec and working rules for timeable's maintainer (built with Claude; maintained with Gemini from Dec 2, 2026; file kept under this name for history). **Public file:** no names, credentials, employer details, job codes, client or referral partner names, or real data. Use placeholders.
+Spec and working rules for timeable's maintainer (built with Claude; maintained with Gemini Dec 2–3, 2026, then back with Claude at Josh's request). **Public file:** no names, credentials, employer details, job codes, client or referral partner names, or real data. Use placeholders.
 
-**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go.
+**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go; it cut this file off after section 5 and wrapped README.md in a code block, both repaired in 0.6.0. Dec 3: maintenance returned to Claude. Phase 6 (0.6.0: unusual-time warnings, Start at chips when editing the running session, and Add past time beside the Desk and Day titles) planned with Josh Dec 3 and built Dec 3; waiting for his OK to publish.
 
 ## 1. Overview
 
@@ -49,8 +49,8 @@ Each portal line has: **Client**, **Service code**, **Hours**, **Travel hours**,
 * A task whose code is retired can't be clocked into until it gets a new code.
 * An "On the clock" banner on every screen, with a live timer and Edit and Finish buttons. It sits above the tab bar on phones.
 * Custom (one-off) entries that aren't tied to a task. Their service code is optional so time can be captured fast and sorted out later.
-* Add past time with a work date, start and end, and overnight handling.
-* Edit any field, or delete. Editing other fields never shifts a session's start and end. Editing the running session offers quick finish chips.
+* Add past time with a work date, start and end, and overnight handling. It opens from the small clock button across from the Desk and Day titles; on Day it fills in the day being viewed (Josh, Dec 3).
+* Edit any field, or delete. Editing other fields never shifts a session's start and end. Editing the running session offers quick **Start at** chips (Now, 5, 10, 15 min ago) that move its start, with the live overlap preview; End stays blank unless filled in to finish (Josh, Dec 3).
 * Times are saved to the whole minute, so what's shown is what's counted. A session under a minute isn't kept (for example, a wrong task fixed in the same minute).
 * **No minute ever counts for two sessions** (Josh, Nov 14). Overlaps are adjustments, not warnings:
   * Ending the running timer at a new start happens on its own.
@@ -65,6 +65,13 @@ Each portal line has: **Client**, **Service code**, **Hours**, **Travel hours**,
 * A session that runs past midnight counts on the day it started.
 * Every entry keeps a copy of its task name, service code, code label, and billable status from the moment it was logged.
 * Optional per-entry fields: client (if different from the task's), notes for the activity summary, travel hours, prep hours, miles, destination, and expenses.
+
+**Unusual-time warnings** (0.6.0; Josh, Nov 23 and Dec 3). Two checks, in `js/warnings.js`: a session **longer than 2 hours**, and **any part** of a session outside **Monday–Friday, 7:00 AM–5:00 PM** (fixed; ending at exactly 5:00 or starting at exactly 7:00 is fine). They're warnings, not rules: the time can always be saved.
+* Forms (Add past time, Edit session, Edit current session, and both Start at forms) turn the time boxes red and say what's unusual while you type.
+* Saving asks **"Are you sure?"** first, listing the warnings, for new time and for changed times. Saving other fields of an unusual session doesn't ask again. A running session is checked from its start to now.
+* **Finish** on the "On the clock" bar asks too, with **Finish as is**, **Edit times** (opens Edit current session), and **Cancel**.
+* **Press and hold never asks**, and neither does a timer ended by starting another task.
+* A quiet amber tag ("Over 2 hours", "Outside 7–5") shows on the "On the clock" bar once the running session qualifies, and on the Day screen's session rows.
 
 **Day view: "Ready for the portal"**
 * One **portal line** per task per day (approved; Josh confirmed per task, not per code, Nov 23). A portal line has one service code and one client, so sessions with a different client (or a code changed mid-day) make their own line. One-off entries group by their name. Sessions are logged to the exact minute. All of a task's sessions that day are added up, and only that total gets rounded. Example: a 4-minute call, a 20-minute call, and 90 minutes of calls under one task make one line of 114 minutes, which becomes 2.00 hours.
@@ -118,7 +125,7 @@ Each portal line has: **Client**, **Service code**, **Hours**, **Travel hours**,
 
 ### Later (agreed, not now)
 
-* **Coworkers** (set aside Nov 19): each person would get a private log and one shared code book. Sync would likely switch to Firebase then, so all sync code stays in `js/sync.js` to keep that switch contained.
+* **Coworkers / several users** (set aside Nov 19; direction from Josh, Dec 3): each person gets a private log, everyone shares one code book, and syncing a person's devices is easy, with no GitHub tokens or repos to set up. No manager reports. Sync would likely move to a hosted service then, so all sync code stays in `js/sync.js` to keep that switch contained. Planning it would include sign-in, the service, and keeping the employer's data rules.
 * Option to combine lines by service code instead of by task.
 * Suggestions from recently typed client names.
 * Export in the payroll spreadsheet's layout.
@@ -177,6 +184,7 @@ timeable/
 ├── js/entry-forms.js       start options, one-off timer, past time, edit
 ├── js/running.js           the "On the clock" bar and live timer
 ├── js/timeline.js          the no-double-counting rule: overlaps and plans
+├── js/warnings.js          unusual time: over 2 hours, outside Mon–Fri 7–5 (0.6.0)
 ├── js/adjust.js            saving time safely; the Adjust overlapping time sheet
 ├── js/crypto.js            encryption with Josh's passphrase (Phase 4)
 ├── js/sync.js              all sync: the data repo, change files, merging (Phase 4)
@@ -188,3 +196,183 @@ timeable/
 ├── .nojekyll               serve files as-is on GitHub Pages
 ├── README.md
 └── CLAUDE.md
+
+## 6. Code style
+
+- Plain JavaScript modules, small functions, comments that explain why.
+- One job per file. `store.js` is the only file that touches saved data.
+- Time math uses exact timestamps. Rounding happens only when building portal
+  lines (`js/portal.js`).
+- When saved data changes, the current screen is redrawn off to the side and
+  swapped in when ready, so the page doesn't jump to the top; buttons with a
+  `data-focus` name get focus back after the swap.
+
+## 7. Working rules
+
+- Stop at the end of every phase for Josh to test. Don't start the next phase
+  until he says so.
+- Ask before pushing to main. Main is the live app.
+- Bump the version in `sw.js` on every release, and add a release-notes line.
+- Check current official docs before using any library or browser feature.
+- Phone first. Check desktop after every layout change.
+- Never change the data model without a migration tested on sample data.
+- Never put job codes, client names, or employer details in this repo. Sample
+  data uses made-up codes like `9100 Sample - Category`.
+
+**Client data boundary (Josh, Nov 19).** Claude may use general tools, this
+repo, sample data, and the code book. Claude must never have access to, or
+the ability to reach, client names, client data, or client information.
+- Client details live only on Josh's devices, in his backup files, and in
+  the private data repo (encrypted). Nowhere else.
+- The Claude GitHub app is limited to the repos Claude works on (this one and
+  a throwaway test repo). The data repo is never attached to a Claude session.
+- Claude never asks for or receives the data repo's contents, its token, the
+  passphrase, a backup file, or screenshots that show client details.
+  Feedback uses sample data, or screenshots cropped or blurred first.
+- Tests use made-up sample data: a local stand-in for GitHub for most sync
+  tests, and the throwaway test repo for a final real check.
+- Any change to what the app is allowed to connect to is called out in the
+  release notes.
+
+## 8. Phases
+
+### Phase 1 — Foundation
+- [x] App shell with tabs: Desk, Day, Week, Tasks, Settings (empty states)
+- [x] Manifest, icons, Apple touch icon, safe-area layout
+- [x] Service worker with offline caching; update prompt; version in Settings
+- [x] "How to install" hint
+- [x] `.nojekyll`, README
+- [x] Test: phone, narrow, and desktop screenshots; offline reload; update prompt
+- [x] Josh's iPhone check after publishing (Nov 14, 2026)
+
+### Phase 2 — Code book, tasks, and backup
+- [x] `store.js` (IndexedDB, schema version 1, all five stores created now)
+- [x] Code book import with change preview; edit in Settings
+- [x] Task create, edit, delete, and star; "needs a new code" flag
+- [x] Backup export and import with validation
+- [x] Test: import a sample code book, build tasks, export, clear, import
+- [x] Josh's iPhone check after publishing (Nov 14, 2026: update, code book load, tasks, Share sheet export, storage protection granted)
+
+### Phase 3 — Timer and entries
+- [x] Clock in, start at, switch, finish; running banner
+- [x] Custom entries; add past time; edit and delete
+- [x] Today and this-week totals on the Desk
+- [x] Settings: reword "Protected from clean-up" so it reads as a status, not a setting (Josh, Nov 14)
+- [x] Desk redesign: full-width rows, one-tap clock-in with Undo, ⋯ options (Josh, Nov 14)
+- [x] Day tab: the day's sessions with date navigation (portal lines come in Phase 5)
+- [x] Test: timer survives reload and app close; switching; overnight entries
+- [x] Josh's review of 0.3.0 (Nov 14): press-and-hold, no double-counted minutes, Adjust overlapping time, quick time chips, whole minutes
+- [x] Test: every overlap shape, 3,000 random timelines, store guard, stale Undo, old overlapping data
+- [ ] Josh's iPhone check after publishing
+
+### Phase 4 — Sync (private GitHub repo, encrypted) — 0.4.0
+- [x] Plan agreed with Josh (Nov 20)
+- [x] Josh: Claude GitHub app set to "Only select repositories" (timeable,
+      timeable-sync-test), confirmed Nov 20
+- [x] Josh: create the throwaway test repo (sample data only)
+- [x] Content Security Policy: this site and `api.github.com` only
+- [x] Encryption with the passphrase; wrong-passphrase check
+- [x] Settings → Sync: set up, status, Sync now, turn off on this device;
+      new token, new passphrase, start over
+- [x] Encrypted change files up and down; offline queue; tidy-up
+- [x] Merging: newest change wins, deletes, two running timers, overlap flags
+- [x] Test: three simulated devices against a local stand-in for GitHub
+      (77 checks: offline, wrong passphrase, bad token, rate limit, tidy,
+      start over, backups); 15 unit checks; upgrade from live 0.3.1 (56)
+- [x] Test: real GitHub reads with the throwaway test repo (11 checks).
+      Writes through GitHub's file API and the browser's CORS pre-check
+      couldn't run from the workspace (its proxy blocks them); Josh's first
+      setup is their first real run.
+- [x] 0.4.1: Work Hub look (Josh asked Nov 20); 0.4.2: icon tweak
+- [x] Josh: create the private data repo and its token (steps from Claude)
+- [x] Josh's check on the iPhone and work laptop together (Nov 23: working)
+
+### Phase 5 — Ready for the portal — 0.5.0
+- [x] Plan agreed with Josh (Nov 23): lines per task, notes combined into
+      one sentence, editable summary, sessions under each line, no AI step
+- [x] Day view with portal lines, rounding, copy buttons, entered checkmarks
+- [x] Billable / Non-billable / Total header, with the exact total
+- [x] Changed-since-entered prompt; gone-line notice
+- [x] Week view with payroll-style totals
+- [x] Test: a sample week matches hand-calculated totals; rounding checked
+      for every minute from 0 to 600; summary rules (5 unit groups)
+- [x] Test: browser checks at phone, 360 px, and desktop (44: copy, checkmarks,
+      no jump, focus, edits, changes, gone lines, sync queue and merge, reload,
+      offline); upgrade from live 0.4.2 (8); other screens' redraws (8)
+- [ ] Josh's check on the iPhone and work laptop
+
+### Phase 6 — Unusual time and small fixes — 0.6.0
+- [x] Plan agreed with Josh (Dec 3, planned with Gemini, built by Claude):
+      warnings over 2 hours and outside Mon–Fri 7–5 in forms and on Finish,
+      never on press and hold; quiet tags on the bar and Day rows; Start at
+      chips when editing the running session; Add past time beside the Desk
+      and Day titles, bottom buttons removed; several-users direction noted
+      under Later
+- [x] Repair 0.5.1's docs: sections 6–9 of this file restored, README.md
+      code-block wrapper removed
+- [x] Test: warning rules (20 unit checks, including 4,000 random sessions
+      against a minute-by-minute reference)
+- [x] Test: browser checks in headless Chrome at phone (390 px), 360 px, and
+      desktop (49: warnings and red fields, Are you sure, Finish choices,
+      press and hold never asking, bar and Day tags, Start at chips with the
+      overlap preview, the title button and the date it fills in, offline,
+      no console errors); update from live 0.5.1 with data kept
+- [ ] Josh's OK to publish
+- [ ] Josh's check on the iPhone and work laptop
+
+### Coworkers — set aside Nov 19
+- [ ] Only if Josh brings it back: plan sign-in, sync service, shared code book
+      (direction noted Dec 3 under "Later")
+
+## 9. Release notes
+- 0.1.0 — Nov 14, 2026 — Foundation: app shell with five screens, Home
+  Screen install, offline use, and the update prompt.
+- 0.2.0 — Nov 14, 2026 — Code book import with change preview and editor,
+  tasks with favorites and "needs a new code" flags, backup export and
+  import, and storage protection.
+- 0.3.0 — Nov 14, 2026 — Timer: one-tap clock-in with Undo, switching,
+  Start at, the "On the clock" bar with Edit and Finish, one-off timers, past
+  time with overnight handling, editing and deleting sessions, overlap
+  warnings, Today and This week totals, the Day tab's session list, and the
+  "Storage protection: On" wording. (Built and reviewed; not published.)
+- 0.3.1 — Nov 14, 2026 — Josh's review: press and hold to clock in, times
+  saved to the whole minute, and no minute counted twice. Overlaps now open
+  "Adjust overlapping time" with clear options instead of a warning. Also
+  quick start and finish chips, live previews, Undo for adjustments, and
+  overlap flags on the Day screen.
+- 0.4.0 — Nov 20, 2026 — Sync between iPhone and laptop through a private
+  GitHub repo, encrypted on the device with Josh's passphrase. Set up, status,
+  Sync now, and turn off in Settings; banners for problems that need a fix;
+  newest change wins; two running timers resolved; overlaps flagged with a
+  Review button. **Connections:** the app can now reach `api.github.com`
+  (only Josh's data repo, only once sync is set up); a Content Security
+  Policy blocks every other site.
+- 0.4.1 — Nov 20, 2026 — The Work Hub look: dark frosted glass over soft
+  Google-colored light, rainbow outlines on what you can press or have
+  chosen, soft status tints, a light toast, and the week's progress filling
+  the Desk totals card. The press-and-hold ring fills with Google colors.
+  The Work Hub's font (Google Sans Flex, hosted in the app) and a new icon:
+  the original hourglass-and-"t" in Google colors. Dark status bar and theme
+  colors. No change to data or connections.
+- 0.4.2 — Nov 20, 2026 — Icon tweak: the hourglass carries the Google colors,
+  the "t" is bright white, and the background is plain dark (no glow or
+  ring). No other changes.
+- 0.5.0 — Nov 23, 2026 — Ready for the portal. The Day screen shows one line
+  per task, rounded to the quarter hour, with copy buttons for each field,
+  an activity summary built from the task's summary and the day's notes
+  (editable), and an "entered in portal" checkmark that syncs. Lines that
+  round to 0.00, lack a code or summary, or change after being entered are
+  flagged. The Week screen shows each day's total and progress, and payroll
+  totals against 40 hours. Saving no longer makes the screen jump to the
+  top. Portal marks gained new fields (no migration needed). No change to
+  connections.
+- 0.5.1 — Dec 2, 2026 — Docs-only cleanup of this file and README.md (made
+  with Gemini). No change to the app.
+- 0.6.0 — Dec 3, 2026 — Unusual-time warnings: sessions over 2 hours or
+  outside Mon–Fri 7 AM–5 PM turn the time boxes red, ask "Are you sure?" on
+  save and on Finish (Finish as is, Edit times, Cancel), and show a quiet tag
+  on the "On the clock" bar and the Day screen. Press and hold never asks.
+  Editing the running session now has Start at chips instead of Finish at.
+  Add past time moved to a small clock button beside the Desk and Day
+  titles. Repaired this file and the README after 0.5.1. No change to saved
+  data or connections.

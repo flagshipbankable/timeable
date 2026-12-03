@@ -667,7 +667,7 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
 }
 .chip-button[aria-pressed="true"] { background: var(--chosen); border-color: transparent; color: var(--bright); }
 .chips-label { margin: 0 0 6px; font-weight: 600; }
-.end-chips { margin-top: -4px; }
+.start-chips { margin-top: -4px; }
 
 /* What a save will do, shown while typing. */
 .conflict-hint {
@@ -878,3 +878,34 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
   .week-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .week-grid .info-row:nth-child(-n+4) { border-top: 0; }
 }
+
+/* ---- 0.6.0 ---- */
+
+/* A screen title with a small button across from it (Add past time on the
+   Desk and Day). Outlined like a secondary button, so it stays quiet. */
+.view-heading.has-action { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.view-heading-text { min-width: 0; }
+.heading-action { flex: none; margin-top: 2px; border: 1px solid var(--glass-line); color: var(--text); }
+.heading-action:hover { background: var(--glass-hi); color: var(--bright); }
+
+/* Unusual time (over 2 hours, or outside Mon–Fri 7 AM–5 PM): red time boxes
+   and a red note while typing. The time can still be saved. */
+input.is-warn-time { border-color: rgba(242, 184, 181, 0.65); background: var(--red-soft); color: var(--bright); }
+.time-warn {
+  display: flex; gap: 8px; align-items: flex-start; margin: 0;
+  padding: 10px 12px; border-radius: 12px; background: var(--red-soft); color: var(--red); font-size: 0.9375rem;
+}
+.time-warn[hidden] { display: none; }
+.time-warn svg { flex: none; margin-top: 1px; }
+
+/* The "Are you sure?" sheet. */
+.warn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.warn-list li {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 10px 12px; border-radius: 12px; background: var(--red-soft); color: var(--red);
+}
+.warn-list svg { flex: none; margin-top: 1px; }
+
+/* The quiet tag on the "On the clock" bar. */
+.running-warn { flex: none; }
+.running-warn[hidden] { display: none; }

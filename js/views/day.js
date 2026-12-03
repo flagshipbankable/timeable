@@ -12,6 +12,8 @@ import { openEntryForm } from '../entry-forms.js';
 import { openSheet } from '../sheet.js';
 import { overlappingIds } from '../timeline.js';
 import { tickNow } from '../running.js';
+import { pastButton } from './desk.js';
+import { entryWarnings } from '../warnings.js';
 import {
   applyMarks, buildLines, dayTotals, hoursText, needsLook, orphanMarks, snapshotOf,
 } from '../portal.js';
@@ -53,10 +55,11 @@ function sessionRow(e, nowMs, overlaps) {
   const meta = [code, e.client].filter(Boolean).join(' · ');
   const extras = extrasText(e);
   const clash = overlaps.has(e.id);
+  const unusual = entryWarnings(e, nowMs).map((w) => `<span class="tag tag-warn" title="${esc(w.text)}">${icons.warn(12)} ${esc(w.short)}</span>`).join(' ');
   return `<li><button class="session${clash ? ' has-overlap' : ''}" type="button" data-entry="${esc(e.id)}" data-focus="entry:${esc(e.id)}">
       <span class="session-time">${esc(formatTime(e.start))} – ${running ? 'now' : esc(formatTime(e.end))}${nextDay ? ' <span class="tag">next day</span>' : ''}</span>
       <span class="session-main">
-        <span class="session-name">${esc(e.taskName)}${clash ? ` <span class="tag tag-warn">${icons.warn(12)} Overlaps</span>` : ''}</span>
+        <span class="session-name">${esc(e.taskName)}${clash ? ` <span class="tag tag-warn">${icons.warn(12)} Overlaps</span>` : ''}${unusual ? ` ${unusual}` : ''}</span>
         <span class="session-meta${e.code ? '' : ' is-missing'}">${esc(meta)}</span>
         ${e.notes ? `<span class="session-notes">${esc(e.notes)}</span>` : ''}
         ${extras ? `<span class="session-extras">${esc(extras)}</span>` : ''}
@@ -315,10 +318,7 @@ export async function render(el) {
       <ul class="session-list" aria-label="Sessions">${entries.map((e) => sessionRow(e, nowMs, overlaps)).join('')}</ul>`
     : `${orphanNotice(orphans)}<section class="card empty"><span class="empty-icon">${icons.day(26)}</span><h2>No time logged</h2><p>${isToday ? 'Clock in from the Desk, or add time you forgot.' : 'Nothing was logged on this day.'}</p></section>`;
 
-  el.innerHTML = heading('Day', formatDayLong(day)) + nav + body + `
-    <div class="desk-actions">
-      <button class="button button-soft" type="button" data-past data-focus="past">${icons.clockPlus(18)} Add past time${isToday ? '' : ' to this day'}</button>
-    </div>`;
+  el.innerHTML = heading('Day', formatDayLong(day), pastButton(isToday ? 'Add past time' : 'Add past time to this day')) + nav + body;
 
   el.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
     const next = addDays(day, Number(b.dataset.go));

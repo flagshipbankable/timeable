@@ -11,6 +11,10 @@ import { openCustomStart, openEntryForm, openStartSheet, startSession } from '..
 import { tickNow } from '../running.js';
 import { openTaskForm, sortTasks } from './tasks.js';
 
+// The small "Add past time" button across from a screen's title (Josh, Dec 3).
+export const pastButton = (label = 'Add past time') => `<button class="icon-button heading-action" type="button" data-past data-focus="past"
+    aria-label="${esc(label)}" title="${esc(label)}">${icons.clockPlus(22)}</button>`;
+
 export const weeklyTargetHours = () => Number(prefs.get('weeklyTargetHours', 40)) || 40;
 
 // How long a press has to last to clock in (Josh chose press-and-hold so a
@@ -139,11 +143,10 @@ export async function render(el) {
 
   const actions = `<div class="desk-actions">
       <button class="button button-soft" type="button" data-custom>${icons.play(18)} Clock in on something else</button>
-      <button class="button button-soft" type="button" data-past>${icons.clockPlus(18)} Add past time</button>
     </div>`;
 
   if (!codebook || tasks.length === 0) {
-    el.innerHTML = heading('Desk', 'Press and hold a task to clock in.') + `
+    el.innerHTML = heading('Desk', 'Press and hold a task to clock in.', codebook ? pastButton() : '') + `
       <section class="card">
         <h2>Get set up</h2>
         <ol class="setup">
@@ -158,7 +161,7 @@ export async function render(el) {
   }
 
   const sorted = sortTasks(tasks);
-  el.innerHTML = heading('Desk', running ? 'Press and hold another task to switch.' : 'Press and hold a task to clock in.')
+  el.innerHTML = heading('Desk', running ? 'Press and hold another task to switch.' : 'Press and hold a task to clock in.', pastButton())
     + totalsCard(entries, running)
     + `<ul class="desk-list" aria-label="Your tasks">${sorted.map((t) => taskRow(t, codebook, running)).join('')}</ul>`
     + actions;

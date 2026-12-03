@@ -1,7 +1,7 @@
 // timeable service worker: keeps the app's files for offline use and
 // announces new versions. Bump VERSION on every release. Changing this line
 // changes this file, which is how every browser notices an update.
-const VERSION = '0.5.1';
+const VERSION = '0.6.0';
 const CACHE = `timeable-${VERSION}`;
 
 // Every file the app needs to open offline. Paths are relative because the
@@ -30,6 +30,7 @@ const ASSETS = [
   './js/time.js',
   './js/timeline.js',
   './js/ui.js',
+  './js/warnings.js',
   './js/views/desk.js',
   './js/views/day.js',
   './js/views/week.js',

@@ -11,8 +11,12 @@ export function esc(value) {
     .replaceAll("'", '&#39;');
 }
 
-export function heading(title, subtitle) {
-  return `<div class="view-heading"><h1>${esc(title)}</h1>${subtitle ? `<p>${esc(subtitle)}</p>` : ''}</div>`;
+// actionHtml is optional trusted markup (a small button across from the title).
+export function heading(title, subtitle, actionHtml = '') {
+  const text = `<h1>${esc(title)}</h1>${subtitle ? `<p>${esc(subtitle)}</p>` : ''}`;
+  return actionHtml
+    ? `<div class="view-heading has-action"><div class="view-heading-text">${text}</div>${actionHtml}</div>`
+    : `<div class="view-heading">${text}</div>`;
 }
 
 // iconHtml is trusted markup from icons.js; title and text are escaped.
