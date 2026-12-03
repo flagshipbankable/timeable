@@ -2,7 +2,7 @@
 
 Spec and working rules for timeable's maintainer (built with Claude; maintained with Gemini Dec 2–3, 2026, then back with Claude at Josh's request). **Public file:** no names, credentials, employer details, job codes, client or referral partner names, or real data. Use placeholders.
 
-**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go; it cut this file off after section 5 and wrapped README.md in a code block, both repaired in 0.6.0. Dec 3: maintenance returned to Claude. Phase 6 (0.6.0: unusual-time warnings, Start at chips when editing the running session, and Add past time beside the Desk and Day titles) planned with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; waiting for his check on the iPhone and work laptop.
+**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go; it cut this file off after section 5 and wrapped README.md in a code block, both repaired in 0.6.0. Dec 3: maintenance returned to Claude. Phase 6 (0.6.0: unusual-time warnings, Start at chips when editing the running session, and Add past time beside the Desk and Day titles) planned with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; Josh checked it on the iPhone and work laptop the same day ("looking great"). Phase 7 (0.7.0: activity summaries that merge action words, like "Emailed A, B, and C") agreed with Josh Dec 3 and built Dec 3; waiting for his OK to publish.
 
 ## 1. Overview
 
@@ -77,6 +77,13 @@ Each portal line has: **Client**, **Service code**, **Hours**, **Travel hours**,
 * One **portal line** per task per day (approved; Josh confirmed per task, not per code, Nov 23). A portal line has one service code and one client, so sessions with a different client (or a code changed mid-day) make their own line. One-off entries group by their name. Sessions are logged to the exact minute. All of a task's sessions that day are added up, and only that total gets rounded. Example: a 4-minute call, a 20-minute call, and 90 minutes of calls under one task make one line of 114 minutes, which becomes 2.00 hours.
 * Each line shows client, service code, rounded hours, travel, prep, miles, destination, and expenses (the last five only when used), and an activity summary built from the task's default plus that day's notes.
 * **Building the summary** (Josh, Nov 23): each line of each session's notes is one item, in time order, with repeats removed (ignoring case and a trailing period). If every item is short (six words or fewer, not a sentence), they're listed after the task's summary with commas and "and": "Calls with" + three names → "Calls with Name A, Name B, and Name C". If any item is longer, they're joined with semicolons after the summary as its own sentence. Items containing commas are separated with semicolons.
+* **Action words** (0.7.0, Josh, Dec 3): notes that start with a list action are merged across the day's sessions into one clause per action, with repeated names removed, so the summary reads as one narrative. Example: "Emailed: A, B" and "Emailing C, D; checking voicemail from E and left him a voicemail" make "Emailed A, B, C, and D; checked voicemail from E and left him a voicemail".
+  * The actions and the ways they're written (any tense, an optional colon): **Emailed**; **Called** (also phoned); **Texted**; **Messaged**; **Met with** (also had coffee with, had lunch with, meeting with); **Followed up with**; **Left a voicemail for** (also left VM for); **Updated Salesforce** (also updated in Salesforce, updated Salesforce notes for, logged call notes in Salesforce; "Updated Salesforce for A and B" with names).
+  * An action's names are split at commas and "and"; business names with "and" in them use "&" (Josh, Dec 3). A piece that starts another action ("Emailed A, called B") starts its own clause.
+  * Other notes are kept as typed, joined with semicolons, with a starting -ing verb put in the past tense ("checking" → "checked"). Later clauses start lowercase only when they start with a verb.
+  * When any note starts with an action, the task's default summary is left off, since the notes say it better. Notes with no action keep the rules above, unchanged.
+  * The app never adds details that aren't in the notes; Edit is for those.
+  * Lines entered, or summaries edited, before 0.7.0 aren't flagged as changed just because the wording rules changed: the old wording of the same notes counts as current. A real change to the notes is still flagged.
 * The summary can be edited for that one line on that day. The edit is kept until reset ("Use the built text"); if the day's notes change afterward, the line says so.
 * **Rounding (approved):** round each line's total to the nearest quarter hour. Exactly halfway (7.5 minutes past a quarter) rounds up.
 * A line that rounds to 0.00 (under 7.5 minutes for the day — shown as "under 8 min" because sessions use whole minutes) stays visible and is flagged, so short time never disappears silently. Josh decides what to do with it.
@@ -318,6 +325,21 @@ the ability to reach, client names, client data, or client information.
       overlap preview, the title button and the date it fills in, offline,
       no console errors); update from live 0.5.1 with data kept
 - [x] Josh's OK to publish (Dec 3, 1:25 PM)
+- [x] Josh's check on the iPhone and work laptop (Dec 3: "looking great" on both)
+
+### Phase 7 — Action-word summaries — 0.7.0
+- [x] Plan agreed with Josh (Dec 3): merge list actions across the day's
+      sessions in the Day tab's summaries; his action list and alternatives;
+      leave off the task's default summary when notes start with an action;
+      "&" in business names
+- [x] Merging rules in `js/portal.js`; old wording of the same notes doesn't
+      flag entered lines or edited summaries
+- [x] Test: summary rules with made-up notes (26 unit checks)
+- [x] Test: browser checks at phone and desktop (13: update from live 0.6.0,
+      lines entered under 0.6.0 not flagged, names-only lines unchanged,
+      copy button, alternatives merged, a real note change still flagged,
+      no console errors)
+- [ ] Josh's OK to publish
 - [ ] Josh's check on the iPhone and work laptop
 
 ### Coworkers — set aside Nov 19
@@ -376,3 +398,10 @@ the ability to reach, client names, client data, or client information.
   Add past time moved to a small clock button beside the Desk and Day
   titles. Repaired this file and the README after 0.5.1. No change to saved
   data or connections.
+- 0.7.0 — Dec 3, 2026 — Smarter activity summaries: notes that start with
+  an action (Emailed, Called, Texted, Messaged, Met with, Followed up with,
+  Left a voicemail for, Updated Salesforce, and their alternatives) merge
+  across the day's sessions into one narrative, such as "Emailed A, B, and
+  C; checked voicemail from D". Lines entered before this update aren't
+  flagged as changed by the new wording. No change to saved data or
+  connections.

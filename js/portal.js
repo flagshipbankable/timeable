@@ -71,8 +71,9 @@ export function listText(items) {
 
 // Short notes become a list after the summary: "Calls with" + three names →
 // "Calls with A, B, and C". If any note is longer, the notes are joined with
-// semicolons after the summary as its own sentence.
-export function combineSummary(defaultSummary, notes) {
+// semicolons after the summary as its own sentence. These were the only
+// rules before 0.7.0; they still apply when no note starts with an action.
+export function combineSummaryV1(defaultSummary, notes) {
   const base = String(defaultSummary || '').trim();
   const items = uniqueItems(notes);
   if (!items.length) return base;
@@ -83,6 +84,138 @@ export function combineSummary(defaultSummary, notes) {
   const joined = items.join('; ');
   if (!base) return joined;
   return `${/[.!?:;,]$/.test(base) ? base : `${base}.`} ${joined}`;
+}
+
+// ---- Action words (0.7.0, Josh, Dec 3)
+//
+// Notes that start with a list action ("Emailed: A, B", "emailing C") are
+// merged across the day's sessions into one clause per action:
+// "Emailed A, B, and C". Other notes are kept as typed, with an -ing verb at
+// the start put in the past tense ("checking voicemail" → "checked
+// voicemail"), and everything is joined with semicolons. Business names with
+// "and" in them should use "&", since "and" separates names.
+
+// Each action: the wording that goes in the summary, and the ways Josh
+// writes it (longest first, so "Met with" beats "Met").
+const ACTIONS = [
+  { says: 'Updated Salesforce for', alone: 'Updated Salesforce', ways: [
+    /^log(?:ged|ging|s)?\s+call\s+notes\s+in\s+salesforce(?:\s+for)?\b/i,
+    /^updat(?:e|ed|es|ing)\s+(?:in\s+)?salesforce(?:\s+notes)?(?:\s+for)?\b/i,
+  ] },
+  { says: 'Left a voicemail for', ways: [
+    /^(?:left|leaving|leave)\s+(?:a\s+)?(?:voicemails?|vms?)\s+(?:for|with|to)\b/i,
+  ] },
+  { says: 'Followed up with', ways: [/^follow(?:ed|ing|s)?[\s-]+up\s+with\b/i] },
+  { says: 'Met with', ways: [
+    /^(?:met|meet|meeting|meetings)\s+with\b/i,
+    /^(?:had|having)\s+(?:coffee|lunch)\s+with\b/i,
+  ] },
+  { says: 'Emailed', ways: [/^e-?mail(?:ed|ing|s)?(?:\s+to)?\b/i] },
+  { says: 'Called', ways: [/^(?:call(?:ed|ing|s)?|phon(?:ed|ing))(?:\s+with)?\b/i] },
+  { says: 'Texted', ways: [/^text(?:ed|ing|s)?(?:\s+with|\s+to)?\b/i] },
+  { says: 'Messaged', ways: [/^messag(?:e|ed|es|ing)(?:\s+with|\s+to)?\b/i] },
+];
+
+// The action a clause starts with, and the rest of the clause after it
+// (and after an optional colon). null when it starts some other way.
+export function matchAction(clause) {
+  for (const action of ACTIONS) {
+    for (const way of action.ways) {
+      const m = clause.match(way);
+      if (m) return { action, rest: clause.slice(m[0].length).replace(/^\s*:?\s*/, '') };
+    }
+  }
+  return null;
+}
+
+// -ing verbs Josh might start a note with, and their past tense.
+const PAST = {
+  answering: 'answered', attending: 'attended', building: 'built', checking: 'checked', compiling: 'compiled',
+  completing: 'completed', creating: 'created', drafting: 'drafted', editing: 'edited', entering: 'entered',
+  filing: 'filed', finishing: 'finished', gathering: 'gathered', leaving: 'left', logging: 'logged',
+  organizing: 'organized', planning: 'planned', preparing: 'prepared', processing: 'processed', reading: 'read',
+  reaching: 'reached', researching: 'researched', responding: 'responded', returning: 'returned',
+  reviewing: 'reviewed', scheduling: 'scheduled', sending: 'sent', sorting: 'sorted', talking: 'talked',
+  updating: 'updated', working: 'worked', writing: 'wrote',
+};
+const PAST_WORDS = new Set(Object.values(PAST));
+
+// "checking voicemail" → "checked voicemail". Anything else is left as typed.
+function pastTense(clause) {
+  const m = clause.match(/^([A-Za-z]+)(.*)$/s);
+  if (!m) return { text: clause, verb: false };
+  const word = m[1].toLowerCase();
+  if (PAST[word]) return { text: PAST[word] + m[2], verb: true };
+  return { text: clause, verb: PAST_WORDS.has(word) };
+}
+
+const trimEnd = (text) => text.trim().replace(/[\s.]+$/, '').trim();
+
+// A note split into clauses at semicolons and line breaks; an action's
+// names split at commas and "and". A piece that starts another action
+// ("Emailed A, B, called C") starts its own clause.
+function readClauses(notes) {
+  const out = [];
+  const addAction = (match) => {
+    const names = [];
+    out.push({ action: match.action, names }); // before any action found inside it
+    for (const raw of match.rest.split(/\s*,\s*|\s+and\s+/i)) {
+      const piece = trimEnd(raw.replace(/^and\s+/i, ''));
+      if (!piece) continue;
+      const next = matchAction(piece);
+      if (next) { addAction(next); continue; }
+      names.push(piece);
+    }
+  };
+  for (const note of notes) {
+    for (const raw of note.split(';')) {
+      const clause = trimEnd(raw);
+      if (!clause) continue;
+      const match = matchAction(clause);
+      if (match) addAction(match);
+      else out.push({ text: clause });
+    }
+  }
+  return out;
+}
+
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
+
+// The day's summary. When any note starts with an action, the task's
+// default summary is left off (the notes say it better); otherwise the
+// pre-0.7.0 rules apply, so those summaries don't change.
+export function combineSummary(defaultSummary, notes) {
+  const clauses = readClauses(notes);
+  if (!clauses.some((c) => c.action)) return combineSummaryV1(defaultSummary, notes);
+  const parts = []; // { action, names } or { text, verb }, in first-seen order
+  const byAction = new Map();
+  const seenText = new Set();
+  for (const c of clauses) {
+    if (c.action) {
+      if (!byAction.has(c.action)) {
+        const part = { action: c.action, names: [] };
+        byAction.set(c.action, part);
+        parts.push(part);
+      }
+      byAction.get(c.action).names.push(...c.names);
+    } else {
+      const past = pastTense(c.text);
+      const key = sameKey(past.text);
+      if (seenText.has(key)) continue;
+      seenText.add(key);
+      parts.push(past);
+    }
+  }
+  const text = parts.map((part, i) => {
+    if (part.action) {
+      const names = uniqueItems(part.names);
+      const words = names.length ? `${part.action.says} ${listText(names)}` : (part.action.alone || part.action.says);
+      return i === 0 ? words : lowerFirst(words);
+    }
+    return i === 0 || !part.verb ? part.text : lowerFirst(part.text);
+  }).join('; ');
+  return capitalize(text);
 }
 
 // ---- Lines
@@ -112,6 +245,9 @@ function makeLine(key, list, nowMs, tasksById) {
     expenses: sum('expenses'),
     destination: uniqueItems(list.map((e) => String(e.destination || '').trim()).filter(Boolean)).join('; '),
     autoSummary: combineSummary(task ? task.summary : '', noteItems(list)),
+    // The same notes under the pre-0.7.0 rules, so checkmarks and edits made
+    // before 0.7.0 don't look changed just because the wording rules did.
+    legacySummary: combineSummaryV1(task ? task.summary : '', noteItems(list)),
     entries: list,
     running: list.some((e) => !e.end),
   };
@@ -178,12 +314,18 @@ export function applyMarks(lines, marksByLine = new Map()) {
     const edited = Boolean(mark && typeof mark.summary === 'string');
     const withSummary = { ...line, summary: edited ? mark.summary : line.autoSummary };
     const entered = Boolean(mark && mark.entered);
-    const changes = entered ? changesSince(mark.snapshot, withSummary) : [];
+    // A line entered before 0.7.0 holds the old wording of the same notes.
+    // That isn't a change to fix in the portal, so it's compared as current.
+    let snapshot = mark && mark.snapshot;
+    if (entered && !edited && snapshot && snapshot.summary === line.legacySummary) {
+      snapshot = { ...snapshot, summary: line.autoSummary };
+    }
+    const changes = entered ? changesSince(snapshot, withSummary) : [];
     return {
       ...withSummary,
       mark,
       edited,
-      notesChanged: edited && mark.summaryFrom !== line.autoSummary,
+      notesChanged: edited && mark.summaryFrom !== line.autoSummary && mark.summaryFrom !== line.legacySummary,
       entered,
       changes,
       flags: {
