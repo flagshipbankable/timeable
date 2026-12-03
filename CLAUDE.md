@@ -2,7 +2,7 @@
 
 Spec and working rules for timeable's maintainer (built with Claude; maintained with Gemini Dec 2–3, 2026, then back with Claude at Josh's request). **Public file:** no names, credentials, employer details, job codes, client or referral partner names, or real data. Use placeholders.
 
-**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go; it cut this file off after section 5 and wrapped README.md in a code block, both repaired in 0.6.0. Dec 3: maintenance returned to Claude. Phase 6 (0.6.0: unusual-time warnings, Start at chips when editing the running session, and Add past time beside the Desk and Day titles) planned with Josh Dec 3 and built Dec 3; waiting for his OK to publish.
+**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go; it cut this file off after section 5 and wrapped README.md in a code block, both repaired in 0.6.0. Dec 3: maintenance returned to Claude. Phase 6 (0.6.0: unusual-time warnings, Start at chips when editing the running session, and Add past time beside the Desk and Day titles) planned with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; waiting for his check on the iPhone and work laptop.
 
 ## 1. Overview
 
@@ -317,7 +317,7 @@ the ability to reach, client names, client data, or client information.
       press and hold never asking, bar and Day tags, Start at chips with the
       overlap preview, the title button and the date it fills in, offline,
       no console errors); update from live 0.5.1 with data kept
-- [ ] Josh's OK to publish
+- [x] Josh's OK to publish (Dec 3, 1:25 PM)
 - [ ] Josh's check on the iPhone and work laptop
 
 ### Coworkers — set aside Nov 19
