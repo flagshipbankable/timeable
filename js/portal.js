@@ -72,7 +72,9 @@ export function listText(items) {
 // Short notes become a list after the summary: "Calls with" + three names →
 // "Calls with A, B, and C". If any note is longer, the notes are joined with
 // semicolons after the summary as its own sentence. These were the only
-// rules before 0.7.0; they still apply when no note starts with an action.
+// rules before 0.7.0. Since 0.7.1 they apply only when no note starts with
+// an action and the summary leads into names (or there is no summary); they
+// are also kept as they were so lines entered earlier aren't flagged.
 export function combineSummaryV1(defaultSummary, notes) {
   const base = String(defaultSummary || '').trim();
   const items = uniqueItems(notes);
@@ -128,8 +130,9 @@ export function matchAction(clause) {
   return null;
 }
 
-// -ing verbs Josh might start a note with, and their past tense.
-const PAST = {
+// -ing verbs Josh might start a note with, and their past tense. The 0.7.0
+// list is kept on its own so its wording can still be recognized.
+const PAST_070 = {
   answering: 'answered', attending: 'attended', building: 'built', checking: 'checked', compiling: 'compiled',
   completing: 'completed', creating: 'created', drafting: 'drafted', editing: 'edited', entering: 'entered',
   filing: 'filed', finishing: 'finished', gathering: 'gathered', leaving: 'left', logging: 'logged',
@@ -138,15 +141,22 @@ const PAST = {
   reviewing: 'reviewed', scheduling: 'scheduled', sending: 'sent', sorting: 'sorted', talking: 'talked',
   updating: 'updated', working: 'worked', writing: 'wrote',
 };
-const PAST_WORDS = new Set(Object.values(PAST));
+const PAST = {
+  ...PAST_070,
+  // 0.7.1
+  assisting: 'assisted', catching: 'caught', chatting: 'chatted', coordinating: 'coordinated',
+  discussing: 'discussed', helping: 'helped', introducing: 'introduced', joining: 'joined',
+  touring: 'toured', visiting: 'visited', walking: 'walked',
+};
+const pastWordsOf = new Map([PAST_070, PAST].map((table) => [table, new Set(Object.values(table))]));
 
 // "checking voicemail" → "checked voicemail". Anything else is left as typed.
-function pastTense(clause) {
+function pastTense(clause, table = PAST) {
   const m = clause.match(/^([A-Za-z]+)(.*)$/s);
   if (!m) return { text: clause, verb: false };
   const word = m[1].toLowerCase();
-  if (PAST[word]) return { text: PAST[word] + m[2], verb: true };
-  return { text: clause, verb: PAST_WORDS.has(word) };
+  if (table[word]) return { text: table[word] + m[2], verb: true };
+  return { text: clause, verb: pastWordsOf.get(table).has(word) };
 }
 
 const trimEnd = (text) => text.trim().replace(/[\s.]+$/, '').trim();
@@ -182,12 +192,75 @@ function readClauses(notes) {
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
+// ---- Notes without an action word (0.7.1, Josh, Dec 8)
+//
+// The list rule ("Calls with" + names) only reads right when the task's
+// summary leads into names. A summary that's already a complete phrase
+// ("Conversations and walks with coworkers throughout the day") keeps its
+// own clause, and the notes follow as clauses of their own.
+
+// A summary that leads into names: it ends with a colon or dash, or with a
+// word like "with" or "for".
+const LEAD_IN = /(?:[:\-–—]|\b(?:with|for|to|from|about|regarding|re|on|at|of|by|including|between|among))$/i;
+export const leadsIntoNames = (summary) => LEAD_IN.test(trimEnd(summary));
+
+// Words for spotting a note that only repeats the summary: lowercase, no
+// punctuation, and a plural "s" dropped ("Conversations" matches "conversation").
+const wordsOf = (text) => text.toLowerCase().match(/[a-z0-9&']+/g) || [];
+const stem = (word) => (word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word);
+
+// True when every word of the note is already in the summary, so the note
+// adds nothing ("Conversations with coworkers" after "Conversations and
+// walks with coworkers throughout the day").
+export function repeatsSummary(note, summary) {
+  const have = new Set(wordsOf(summary).map(stem));
+  const words = wordsOf(note).map(stem);
+  return words.length > 0 && words.every((w) => have.has(w));
+}
+
+// The summary, then each note as its own clause, joined with semicolons:
+// repeats of the summary or of another note left off, and a starting -ing
+// verb put in the past tense ("chatting" → "chatted").
+function summaryThenClauses(defaultSummary, clauses) {
+  const base = trimEnd(defaultSummary);
+  const parts = [base];
+  const seen = new Set();
+  for (const c of clauses) {
+    if (repeatsSummary(c.text, base)) continue;
+    const past = pastTense(c.text);
+    const key = sameKey(past.text);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    parts.push(past.verb ? lowerFirst(past.text) : past.text);
+  }
+  return parts.join('; ');
+}
+
 // The day's summary. When any note starts with an action, the task's
-// default summary is left off (the notes say it better); otherwise the
-// pre-0.7.0 rules apply, so those summaries don't change.
+// default summary is left off (the notes say it better). Otherwise, a
+// summary that leads into names (or no summary) keeps the pre-0.7.0 rules,
+// and any other summary keeps its own clause with the notes after it.
 export function combineSummary(defaultSummary, notes) {
   const clauses = readClauses(notes);
+  if (!clauses.some((c) => c.action)) {
+    const base = String(defaultSummary || '').trim();
+    if (!base || !clauses.length || leadsIntoNames(base)) return combineSummaryV1(defaultSummary, notes);
+    return summaryThenClauses(base, clauses);
+  }
+  return mergeActions(clauses, PAST);
+}
+
+// The same notes worded exactly as 0.7.0 did, so checkmarks and edits made
+// under 0.7.0 don't look changed just because the wording rules did.
+export function combineSummary070(defaultSummary, notes) {
+  const clauses = readClauses(notes);
   if (!clauses.some((c) => c.action)) return combineSummaryV1(defaultSummary, notes);
+  return mergeActions(clauses, PAST_070);
+}
+
+// One clause per action, names merged; other notes kept as typed with a
+// starting -ing verb put in the past tense (from the given verb list).
+function mergeActions(clauses, pastTable) {
   const parts = []; // { action, names } or { text, verb }, in first-seen order
   const byAction = new Map();
   const seenText = new Set();
@@ -200,7 +273,7 @@ export function combineSummary(defaultSummary, notes) {
       }
       byAction.get(c.action).names.push(...c.names);
     } else {
-      const past = pastTense(c.text);
+      const past = pastTense(c.text, pastTable);
       const key = sameKey(past.text);
       if (seenText.has(key)) continue;
       seenText.add(key);
@@ -245,9 +318,13 @@ function makeLine(key, list, nowMs, tasksById) {
     expenses: sum('expenses'),
     destination: uniqueItems(list.map((e) => String(e.destination || '').trim()).filter(Boolean)).join('; '),
     autoSummary: combineSummary(task ? task.summary : '', noteItems(list)),
-    // The same notes under the pre-0.7.0 rules, so checkmarks and edits made
-    // before 0.7.0 don't look changed just because the wording rules did.
-    legacySummary: combineSummaryV1(task ? task.summary : '', noteItems(list)),
+    // The same notes under earlier wording rules (before 0.7.0, and 0.7.0),
+    // so checkmarks and edits made then don't look changed just because the
+    // wording rules did.
+    legacySummaries: [
+      combineSummaryV1(task ? task.summary : '', noteItems(list)),
+      combineSummary070(task ? task.summary : '', noteItems(list)),
+    ],
     entries: list,
     running: list.some((e) => !e.end),
   };
@@ -314,10 +391,12 @@ export function applyMarks(lines, marksByLine = new Map()) {
     const edited = Boolean(mark && typeof mark.summary === 'string');
     const withSummary = { ...line, summary: edited ? mark.summary : line.autoSummary };
     const entered = Boolean(mark && mark.entered);
-    // A line entered before 0.7.0 holds the old wording of the same notes.
-    // That isn't a change to fix in the portal, so it's compared as current.
+    // A line entered under earlier rules holds the old wording of the same
+    // notes. That isn't a change to fix in the portal, so it's compared as
+    // current.
+    const earlier = line.legacySummaries || [];
     let snapshot = mark && mark.snapshot;
-    if (entered && !edited && snapshot && snapshot.summary === line.legacySummary) {
+    if (entered && !edited && snapshot && earlier.includes(snapshot.summary)) {
       snapshot = { ...snapshot, summary: line.autoSummary };
     }
     const changes = entered ? changesSince(snapshot, withSummary) : [];
@@ -325,7 +404,7 @@ export function applyMarks(lines, marksByLine = new Map()) {
       ...withSummary,
       mark,
       edited,
-      notesChanged: edited && mark.summaryFrom !== line.autoSummary && mark.summaryFrom !== line.legacySummary,
+      notesChanged: edited && mark.summaryFrom !== line.autoSummary && !earlier.includes(mark.summaryFrom),
       entered,
       changes,
       flags: {
