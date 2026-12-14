@@ -2,7 +2,7 @@
 
 Spec and working rules for timeable's maintainer (built with Claude; maintained with Gemini Dec 2–3, 2026, then back with Claude at Josh's request). **Public file:** no names, credentials, employer details, job codes, client or referral partner names, or real data. Use placeholders.
 
-**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go; it cut this file off after section 5 and wrapped README.md in a code block, both repaired in 0.6.0. Dec 3: maintenance returned to Claude. Phase 6 (0.6.0: unusual-time warnings, Start at chips when editing the running session, and Add past time beside the Desk and Day titles) planned with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; Josh checked it on the iPhone and work laptop the same day ("looking great"). Phase 7 (0.7.0: activity summaries that merge action words, like "Emailed A, B, and C") agreed with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; waiting for his check on the iPhone and work laptop.
+**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go; it cut this file off after section 5 and wrapped README.md in a code block, both repaired in 0.6.0. Dec 3: maintenance returned to Claude. Phase 6 (0.6.0: unusual-time warnings, Start at chips when editing the running session, and Add past time beside the Desk and Day titles) planned with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; Josh checked it on the iPhone and work laptop the same day ("looking great"). Phase 7 (0.7.0: activity summaries that merge action words, like "Emailed A, B, and C") agreed with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; waiting for his check on the iPhone and work laptop. 0.7.1 (summary wording fix) published Dec 8. Themes (0.8.0: a Settings → Appearance picker with Work Hub (Dark) as the default plus three light Christmas themes, same layout) planned by Josh with Gemini and reviewed and built by Claude Dec 14; waiting for Josh's OK to publish.
 
 ## 1. Overview
 
@@ -123,6 +123,11 @@ Each portal line has: **Client**, **Service code**, **Hours**, **Travel hours**,
 * The toast is the one light surface. Focus rings are light blue.
 * Real frosted blur only on surfaces that float over moving content (top bar, tab bar, timer bar, sheets); cards are plain translucent glass, which looks the same over the already-blurred glow and keeps scrolling fast.
 * Font: Google Sans Flex (SIL Open Font License 1.1), hosted in the app, never loaded from Google. It's trimmed to Latin and weights 400–800 (about 33 KB) and renamed inside the file to "timeable Sans", because Google's trademark notes limit the original name on modified copies. `fonts/OFL.txt` must stay with it; `fonts/README.md` says how to rebuild it.
+* **Themes** (0.8.0, Josh, Dec 14): Settings → **Appearance** (the first card) switches the look right away, on this device only. **Work Hub (Dark)** is the look above and stays the default. Three light-glass Christmas themes keep the exact same layout: **Winter Pine & Cranberry** (snow white; pine, cranberry, champagne gold), **Nordic Frost & Holly** (ice white; spruce, holly red, winter-sky blue), and **Fireside Cream & Gold** (warm ivory; holiday gold, garnet, forest pine). In them the rules above still hold, with holiday colors in place of the Google colors: the outline on pressable or chosen things, the hold ring, the running stripe, the Sweep fill, and the glow. Cards are white glass with a soft shadow; status colors are darker tints of the same green, amber, and red in all three; the toast is the one dark surface.
+  * Every color lives in a CSS variable at the top of `css/app.css`; each theme is a `:root[data-theme="…"]` block. Never write a color straight into a rule.
+  * `js/theme-boot.js` is a plain script in `<head>` that sets `data-theme` before the first paint (module scripts run too late, and the Content Security Policy blocks inline scripts). Its list of theme ids must match `THEMES` in `js/ui.js`.
+  * The iPhone status bar: the Apple status-bar meta tag stays `black-translucent` (white time and battery over the page). iOS reads it only when the app is added to the Home Screen, and Apple now asks sites to remove it (WebKit bug 317153), but removing it would mean reinstalling the app, and iOS 26 ignores `theme-color` for Home Screen apps. So light themes paint a dark strip behind the status bar instead (`--status-strip`, the height of the top safe area). `theme-color` is still updated for browsers that use it.
+  * The manifest's launch colors stay dark, since they can't change per device.
 * App icon (Josh, Nov 20): the original timeable hourglass-and-"t" mark on a plain dark background (no glow or ring behind it). The hourglass carries the Google colors (blue to green, top to bottom) and the "t" is bright white (0.4.2). Source: `icons/icon-source.svg`.
 
 **App basics**
@@ -148,7 +153,7 @@ Each portal line has: **Client**, **Service code**, **Hours**, **Travel hours**,
 
 * Static files, no build step, hosted on GitHub Pages.
 * Plain JavaScript modules. Preact with HTM only if screens get complex, with Josh's approval.
-* **Storage:** IndexedDB through `js/store.js`. `localStorage` only for small device preferences (under `timeable.*` keys, such as `weeklyTargetHours` and `installHintDismissed`; Monday week-start is fixed in `js/time.js`).
+* **Storage:** IndexedDB through `js/store.js`. `localStorage` only for small device preferences (under `timeable.*` keys, such as `weeklyTargetHours`, `installHintDismissed`, and `theme` (0.8.0); Monday week-start is fixed in `js/time.js`).
 * **Sync-ready from day one:** every record has a random unique ID, an `updatedAt` time, and a `deleted` flag in place of hard deletes.
 * **Sync design:** the local store stays the source of truth on each device, and `js/sync.js` mirrors it through the GitHub REST API (Contents endpoints). Encryption uses the browser's built-in Web Crypto (AES-GCM, with the key derived from the passphrase). Check GitHub's and MDN's current docs before writing each part.
 * **Outside requests:** none except `api.github.com`, only to Josh's own data repo, only once sync is set up, and only encrypted data. `index.html` sets a Content Security Policy (a `<meta>` tag, since GitHub Pages can't send the header) so the page can connect only to this site and `api.github.com`. Per MDN, a page's policy doesn't govern its service worker; `sw.js` only ever handles this site's own files. Styles allow inline `style` attributes (bar widths); images, scripts, and connections don't.
@@ -182,7 +187,8 @@ timeable/
 ├── js/codebook.js          code book checks, change preview, applying changes
 ├── js/backup.js            backup checks, export (Share sheet or download)
 ├── js/sheet.js             pop-up panels for forms and confirmations
-├── js/ui.js                shared helpers: escaping, toasts, settings
+├── js/ui.js                shared helpers: escaping, toasts, settings, themes
+├── js/theme-boot.js        applies the saved theme before the first paint (plain script)
 ├── js/icons.js             inline SVG icons
 ├── js/time.js              local dates, weeks, durations, time formats
 ├── js/entries.js           entry copies from tasks, totals, overlap checks
@@ -342,6 +348,20 @@ the ability to reach, client names, client data, or client information.
 - [x] Josh's OK to publish (Dec 3, 3:28 PM)
 - [ ] Josh's check on the iPhone and work laptop
 
+### Themes — 0.8.0
+- [x] Plan: Josh with Gemini (Dec 14); Claude reviewed it against the repo
+      and current docs and adjusted it (version, first-paint script, status
+      bar, more hard-coded colors)
+- [x] Every hard-coded color moved into CSS variables; Work Hub (Dark)
+      unchanged (screenshots matched pixel for pixel at phone size)
+- [x] Appearance card with four themes; switches live; saved per device
+- [x] Test: all four themes at phone and desktop sizes (Desk, Day, Week,
+      Settings), live switching, theme on before first paint, hold ring
+      colors, toast, sheets, offline reload, update from live 0.7.1, no
+      console errors
+- [ ] Josh's OK to publish
+- [ ] Josh's check on the iPhone and work laptop
+
 ### Coworkers — set aside Nov 19
 - [ ] Only if Josh brings it back: plan sign-in, sync service, shared code book
       (direction noted Dec 3 under "Later")
@@ -405,3 +425,11 @@ the ability to reach, client names, client data, or client information.
   C; checked voicemail from D". Lines entered before this update aren't
   flagged as changed by the new wording. No change to saved data or
   connections.
+- 0.7.1 — Dec 8, 2026 — Summary wording fix: a task summary that's already
+  a complete phrase no longer runs into short notes. No change to saved
+  data or connections.
+- 0.8.0 — Dec 14, 2026 — Themes: Settings → Appearance with Work Hub
+  (Dark), the default and unchanged, plus three light Christmas themes
+  (Winter Pine & Cranberry, Nordic Frost & Holly, Fireside Cream & Gold),
+  switched live and saved per device. Same layout in every theme. No change
+  to saved data, backups, sync, or connections.

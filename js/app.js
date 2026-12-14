@@ -1,7 +1,7 @@
 // timeable: app start-up, navigation, and banners.
 
 import { icons } from './icons.js';
-import { esc, focusedKey, isIOS, isStandalone, prefs, restoreFocus, toast, todayLabel } from './ui.js';
+import { applyTheme, esc, focusedKey, getTheme, isIOS, isStandalone, prefs, restoreFocus, toast, todayLabel } from './ui.js';
 import { formatDay, formatTime, localDate } from './time.js';
 import { onMerged, onStatus, startSync } from './sync.js';
 import { refreshRunning, startRunningBar } from './running.js';
@@ -176,6 +176,9 @@ function announceMerge({ fixes, overlapDates }) {
   }
 }
 
+// theme-boot.js already set the colors; this also sets the browser's theme
+// color to match.
+applyTheme(getTheme());
 renderNav();
 updateDate();
 // The running session loads first, so live times on the first screen use it.
