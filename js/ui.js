@@ -136,3 +136,35 @@ export const prefs = {
     }
   },
 };
+
+// ---- Themes (0.8.0). The pick is saved per device in localStorage
+// (timeable.theme), like the other small settings, so it never touches saved
+// time, backups, or sync. js/theme-boot.js applies it before the page draws;
+// keep its list of ids in step with this one.
+export const THEMES = [
+  { id: 'workhub', name: 'Work Hub (Dark)', sub: 'Dark frosted glass with soft Google-colored light. The default.' },
+  { id: 'pine', name: 'Winter Pine & Cranberry', sub: 'Snow white with pine, cranberry, and champagne gold.' },
+  { id: 'frost', name: 'Nordic Frost & Holly', sub: 'Ice white with spruce, holly red, and winter-sky blue.' },
+  { id: 'fireside', name: 'Fireside Cream & Gold', sub: 'Warm ivory with holiday gold, garnet, and forest pine.' },
+];
+export const DEFAULT_THEME = 'workhub';
+
+export function getTheme() {
+  const saved = prefs.get('theme', DEFAULT_THEME);
+  return THEMES.some((t) => t.id === saved) ? saved : DEFAULT_THEME;
+}
+
+// Switches the look right away and remembers it on this device. Also sets
+// the browser's theme color (used by Chrome and older Safari for their
+// toolbars; iPhone Home Screen apps ignore it since iOS 26).
+export function applyTheme(id, { save = false } = {}) {
+  const theme = THEMES.some((t) => t.id === id) ? id : DEFAULT_THEME;
+  const root = document.documentElement;
+  if (theme === DEFAULT_THEME) root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme', theme);
+  if (save) prefs.set('theme', theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const color = getComputedStyle(root).getPropertyValue('--meta-color').trim();
+  if (meta && color) meta.setAttribute('content', color);
+  return theme;
+}

@@ -51,6 +51,48 @@
   --border: var(--glass-line);
   --danger: var(--red);
 
+  /* Theme hooks (0.8.0). Every color that used to be written into a rule
+     lives here, so a theme block below can swap it. These values are the
+     Work Hub look, unchanged. */
+  --ring-1: #4285f4; --ring-2: #ea4335; --ring-3: #fbbc04; --ring-4: #34a853;
+  --stripe: linear-gradient(#4285f4, #ea4335, #fbbc04, #34a853);
+  --glow:
+    radial-gradient(24% 20% at 14% 88%, rgba(251, 188, 4, 0.80), transparent 72%),
+    radial-gradient(22% 16% at 38% 90%, rgba(234, 67, 53, 0.62), transparent 72%),
+    radial-gradient(24% 17% at 62% 90%, rgba(66, 133, 244, 0.70), transparent 72%),
+    radial-gradient(22% 22% at 87% 86%, rgba(52, 168, 83, 0.75), transparent 72%),
+    radial-gradient(26% 18% at 84% 14%, rgba(66, 133, 244, 0.22), transparent 72%),
+    radial-gradient(20% 16% at 16% 13%, rgba(161, 66, 244, 0.16), transparent 72%);
+  --label: #c4c7c5;                    /* labels on the totals cards */
+  --link-line: rgba(255, 255, 255, 0.35);
+  --line-hi: rgba(255, 255, 255, 0.2);  /* brighter outline: update banner, running row */
+  --holding: rgba(255, 255, 255, 0.09);
+  --track: rgba(255, 255, 255, 0.16);
+  --topbar-bg: rgba(19, 19, 20, 0.55);
+  --tabbar-bg: rgba(30, 31, 33, 0.72);
+  --running-bg: rgba(30, 31, 33, 0.82);
+  --running-line: rgba(255, 255, 255, 0.16);
+  --running-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --sheet-head: rgba(30, 31, 33, 0.94);
+  --scrim: rgba(0, 0, 0, 0.5);
+  --toast-bg: #e3e3e3; --toast-ink: #1f1f1f; --toast-action: #0b57d0;
+  --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --card-shadow: none;
+  --status-strip: transparent;         /* behind the iPhone time and battery */
+  --green-line: rgba(109, 213, 140, 0.38);
+  --green-line-hi: rgba(109, 213, 140, 0.55);
+  --pulse-on: rgba(109, 213, 140, 0.55);
+  --pulse-off: rgba(109, 213, 140, 0);
+  --red-line: rgba(242, 184, 181, 0.65);
+  --check-line: rgba(255, 255, 255, 0.28);
+  --check-ink: rgba(255, 255, 255, 0.18);
+  --lane: rgba(255, 255, 255, 0.05);
+  --tl-other: rgba(255, 255, 255, 0.2);
+  --tl-new: rgba(255, 255, 255, 0.88); --tl-new-ink: #131314;
+  --tl-stripe-a: rgba(255, 255, 255, 0.30); --tl-stripe-b: rgba(255, 255, 255, 0.10);
+  --tl-edge: rgba(255, 255, 255, 0.85);
+  --key-stripe-a: rgba(255, 255, 255, 0.45); --key-stripe-b: rgba(255, 255, 255, 0.12);
+
   --radius: 18px;
   --tabbar-height: 64px;
   --font: "timeable Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -90,19 +132,19 @@ body::before {
   z-index: -1;
   pointer-events: none;
   filter: blur(40px);
-  background:
-    radial-gradient(24% 20% at 14% 88%, rgba(251, 188, 4, 0.80), transparent 72%),
-    radial-gradient(22% 16% at 38% 90%, rgba(234, 67, 53, 0.62), transparent 72%),
-    radial-gradient(24% 17% at 62% 90%, rgba(66, 133, 244, 0.70), transparent 72%),
-    radial-gradient(22% 22% at 87% 86%, rgba(52, 168, 83, 0.75), transparent 72%),
-    radial-gradient(26% 18% at 84% 14%, rgba(66, 133, 244, 0.22), transparent 72%),
-    radial-gradient(20% 16% at 16% 13%, rgba(161, 66, 244, 0.16), transparent 72%);
+  background: var(--glow);
 }
 
-a { color: var(--bright); text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 4px; }
+a { color: var(--bright); text-decoration-color: var(--link-line); text-underline-offset: 4px; }
 
-/* Hidden SVG that holds the rainbow gradient used by the hold ring. */
+/* Hidden SVG that holds the rainbow gradient used by the hold ring. CSS
+   stop-color overrides the stop-color attributes in index.html (MDN), so
+   each theme recolors the ring here. */
 .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.svg-defs stop:nth-child(1) { stop-color: var(--ring-1); }
+.svg-defs stop:nth-child(2) { stop-color: var(--ring-2); }
+.svg-defs stop:nth-child(3) { stop-color: var(--ring-3); }
+.svg-defs stop:nth-child(4) { stop-color: var(--ring-4); }
 
 /* The rainbow edge: a 1.5px Google-color outline drawn just inside the border. */
 .button, .tab[aria-current="page"], .desktop-nav a[aria-current="page"], .chip-button[aria-pressed="true"], .choice { position: relative; }
@@ -136,7 +178,7 @@ a { color: var(--bright); text-decoration-color: rgba(255, 255, 255, 0.35); text
   align-items: center;
   gap: 16px;
   padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 16px) 10px calc(env(safe-area-inset-left) + 16px);
-  background: rgba(19, 19, 20, 0.55);
+  background: linear-gradient(var(--status-strip) 0 env(safe-area-inset-top), transparent 0), var(--topbar-bg);
   -webkit-backdrop-filter: var(--frost);
   backdrop-filter: var(--frost);
   border-bottom: 1px solid var(--glass-line);
@@ -173,6 +215,8 @@ a { color: var(--bright); text-decoration-color: rgba(255, 255, 255, 0.35); text
   background: var(--glass);
   border: 1px solid var(--glass-line);
 }
+/* Light themes lift cards off the page with a soft shadow (none in dark). */
+.banner, .card, .task-row, .desk-row, .session, .week-day { box-shadow: var(--card-shadow); }
 .tabbar { -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
 
 /* Banners: update prompt, install hint, and sync problems. */
@@ -188,7 +232,7 @@ a { color: var(--bright); text-decoration-color: rgba(255, 255, 255, 0.35); text
   border-radius: var(--radius);
 }
 .banner p { margin: 0; flex: 1; }
-.banner-update { background: var(--glass-hi); border-color: rgba(255, 255, 255, 0.2); }
+.banner-update { background: var(--glass-hi); border-color: var(--line-hi); }
 
 /* Main view. Bottom padding leaves room for the tab bar and home indicator. */
 .view {
@@ -305,7 +349,7 @@ a { color: var(--bright); text-decoration-color: rgba(255, 255, 255, 0.35); text
   justify-content: space-around;
   gap: 4px;
   padding: 6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px);
-  background: rgba(30, 31, 33, 0.72);
+  background: var(--tabbar-bg);
   border-width: 1px 0 0;
 }
 .tab {
@@ -446,7 +490,7 @@ body.sheet-open { overflow: hidden; }
 .sheet-scrim {
   position: fixed; inset: 0; z-index: 50;
   display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--scrim);
 }
 .sheet {
   width: 100%; max-height: 92dvh; overflow: auto; overscroll-behavior: contain;
@@ -461,18 +505,19 @@ body.sheet-open { overflow: hidden; }
   position: sticky; top: 0; z-index: 1;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   margin: 0 -18px 8px; padding: 12px 10px 10px 18px;
-  background: rgba(30, 31, 33, 0.94); border-bottom: 1px solid var(--rule);
+  background: var(--sheet-head); border-bottom: 1px solid var(--rule);
 }
 .sheet-head h2 { margin: 0; font-size: 1.125rem; font-weight: 700; color: var(--bright); }
 .sheet-body > p:first-child { margin-top: 0; }
 
-/* Toast: the one light surface in the app. */
+/* Toast: the one surface in the opposite shade (light in dark themes,
+   dark in light themes), so it always stands out. */
 .toast {
   position: fixed; left: 50%; z-index: 60;
   bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 16px);
   transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
   max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 14px;
-  background: #e3e3e3; color: #1f1f1f; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  background: var(--toast-bg); color: var(--toast-ink); font-weight: 600; box-shadow: var(--toast-shadow);
   transition: opacity 0.2s, transform 0.2s;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -484,7 +529,7 @@ body.sheet-open { overflow: hidden; }
 .toast-text { flex: 1; min-width: 0; }
 .toast-action {
   flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
-  background: transparent; color: #0b57d0; font: inherit; font-weight: 800; cursor: pointer;
+  background: transparent; color: var(--toast-action); font: inherit; font-weight: 800; cursor: pointer;
 }
 
 @media (min-width: 900px) {
@@ -499,7 +544,7 @@ body.sheet-open { overflow: hidden; }
 .button-small { min-height: 40px; padding: 0 14px; }
 .link-button {
   min-height: 44px; padding: 0; border: 0; background: none; color: var(--bright);
-  font: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35);
+  font: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: var(--link-line);
   text-underline-offset: 4px; cursor: pointer;
 }
 .sheet-links { display: flex; flex-wrap: wrap; gap: 4px 20px; border-top: 1px solid var(--rule); padding-top: 6px; }
@@ -518,13 +563,13 @@ body.sheet-open { overflow: hidden; }
 /* A gentle pulse marks a running timer. Still for people who turn off motion. */
 .pulse {
   display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none;
-  background: var(--green); box-shadow: 0 0 0 0 rgba(109, 213, 140, 0.6);
+  background: var(--green); box-shadow: 0 0 0 0 var(--pulse-on);
   animation: pulse 2s infinite;
 }
 @keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(109, 213, 140, 0.55); }
-  70% { box-shadow: 0 0 0 8px rgba(109, 213, 140, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(109, 213, 140, 0); }
+  0% { box-shadow: 0 0 0 0 var(--pulse-on); }
+  70% { box-shadow: 0 0 0 8px var(--pulse-off); }
+  100% { box-shadow: 0 0 0 0 var(--pulse-off); }
 }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
 
@@ -541,16 +586,16 @@ body.sheet-open { overflow: hidden; }
   max-width: 720px; margin: 0 auto;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: center;
   padding: 9px 10px 9px 14px; border-radius: 20px;
-  background: rgba(30, 31, 33, 0.82);
+  background: var(--running-bg);
   -webkit-backdrop-filter: blur(30px) saturate(160%);
   backdrop-filter: blur(30px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: var(--bright); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--running-line);
+  color: var(--bright); box-shadow: var(--running-shadow);
 }
 .running-text { grid-row: 1 / span 2; min-width: 0; }
 .running-label {
   display: flex; align-items: center; gap: 7px; margin: 0; white-space: nowrap; overflow: hidden;
-  font-size: 0.8125rem; font-weight: 600; color: #c4c7c5;
+  font-size: 0.8125rem; font-weight: 600; color: var(--label);
 }
 .running-since { font-weight: 500; color: var(--muted); white-space: nowrap; }
 .running-name { margin: 2px 0 0; font-weight: 700; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -576,9 +621,9 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
 }
 .totals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .total { display: flex; flex-direction: column; color: inherit; text-decoration: none; min-height: 44px; }
-.total-label { margin: 0; color: #c4c7c5; font-size: 0.875rem; font-weight: 600; }
+.total-label { margin: 0; color: var(--label); font-size: 0.875rem; font-weight: 600; }
 .total-value { margin: 0; font-size: 1.75rem; font-weight: 800; color: var(--bright); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
-.total-sub { color: #c4c7c5; font-size: 0.8125rem; }
+.total-sub { color: var(--label); font-size: 0.8125rem; }
 
 /* Desk task rows: full width, same place every time. */
 .desk-list { list-style: none; margin: 0 0 14px; padding: 0; }
@@ -587,10 +632,10 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
   border-radius: var(--radius); margin-bottom: 8px; overflow: hidden;
 }
 /* The task on the clock: brighter glass and a rainbow stripe on its left edge. */
-.desk-row.is-running { background: var(--glass-hi); border-color: rgba(255, 255, 255, 0.2); }
+.desk-row.is-running { background: var(--glass-hi); border-color: var(--line-hi); }
 .desk-row.is-running::before {
   content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0;
-  background: linear-gradient(#4285f4, #ea4335, #fbbc04, #34a853);
+  background: var(--stripe);
 }
 .desk-row.needs-code { border-color: var(--amber-line); }
 .desk-main {
@@ -644,12 +689,12 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
    touch-action stays at its default because iPhone Safari doesn't report a
    cancelled press during a scroll with touch-action: manipulation. */
 .desk-main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: background-color 0.5s linear; }
-.desk-main.is-holding { background-color: rgba(255, 255, 255, 0.09); }
+.desk-main.is-holding { background-color: var(--holding); }
 .hold-ring { position: relative; flex: none; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; }
 /* Only the ring itself is rotated so it fills from the top, not the play icon. */
 .hold-ring > svg { position: absolute; inset: 0; transform: rotate(-90deg); }
 .hold-track, .hold-fill { fill: none; stroke-width: 3; }
-.hold-track { stroke: rgba(255, 255, 255, 0.16); }
+.hold-track { stroke: var(--track); }
 /* The ring fills with Google-color light (gradient defined in index.html). */
 .hold-fill {
   stroke: url(#rainbow-stroke); stroke-linecap: round;
@@ -685,24 +730,24 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
 .adjust-before { padding: 12px; border-radius: 12px; background: var(--field); border: 1px solid var(--glass-line); }
 .tl-caption { margin: 0 0 6px; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
 .tl { margin-top: 4px; }
-.tl-lane { position: relative; height: 28px; margin-bottom: 5px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
+.tl-lane { position: relative; height: 28px; margin-bottom: 5px; border-radius: 8px; background: var(--lane); overflow: hidden; }
 .tl-block {
   position: absolute; top: 3px; bottom: 3px; display: flex; align-items: center; padding: 0 6px;
   border-radius: 6px; font-size: 0.75rem; font-weight: 700; overflow: hidden; white-space: nowrap;
 }
 .tl-block span { overflow: hidden; text-overflow: ellipsis; }
-.tl-other { background: rgba(255, 255, 255, 0.2); color: var(--text); }
-.tl-new { background: rgba(255, 255, 255, 0.88); color: #131314; }
+.tl-other { background: var(--tl-other); color: var(--text); }
+.tl-new { background: var(--tl-new); color: var(--tl-new-ink); }
 .tl-proposed {
-  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.30) 0 6px, rgba(255, 255, 255, 0.10) 6px 12px);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85); color: var(--bright);
+  background: repeating-linear-gradient(135deg, var(--tl-stripe-a) 0 6px, var(--tl-stripe-b) 6px 12px);
+  box-shadow: inset 0 0 0 2px var(--tl-edge); color: var(--bright);
 }
 .tl-scale { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tl-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 0 0; font-size: 0.8125rem; color: var(--muted); }
 .tl-key > span { display: inline-flex; align-items: center; gap: 6px; }
 .key { display: inline-block; flex: none; width: 14px; height: 10px; border-radius: 3px; }
-.key-other { background: rgba(255, 255, 255, 0.2); }
-.key-proposed { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0 3px, rgba(255, 255, 255, 0.12) 3px 6px); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85); }
+.key-other { background: var(--tl-other); }
+.key-proposed { background: repeating-linear-gradient(135deg, var(--key-stripe-a) 0 3px, var(--key-stripe-b) 3px 6px); box-shadow: inset 0 0 0 1.5px var(--tl-edge); }
 .choices { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .choice {
   display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
@@ -767,16 +812,16 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
    the one bold fill. */
 .fill-soft::before { opacity: 0.45; }
 .portal-head { padding: 14px 16px; }
-.portal-head-title { margin: 0 0 6px; color: #c4c7c5; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+.portal-head-title { margin: 0 0 6px; color: var(--label); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
 .portal-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .portal-totals > div { display: flex; flex-direction: column; min-width: 0; }
 .portal-totals .total-value { font-size: 1.6rem; }
-.portal-head-sub { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 0; color: #c4c7c5; font-size: 0.8125rem; }
+.portal-head-sub { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 0; color: var(--label); font-size: 0.8125rem; }
 .portal-head-sub > span { display: inline-flex; align-items: center; gap: 4px; }
 
 .portal-lines { margin: 0 0 18px; }
 .portal-line { padding: 12px 14px 6px; margin-bottom: 12px; }
-.portal-line.is-entered { border-color: rgba(109, 213, 140, 0.38); }
+.portal-line.is-entered { border-color: var(--green-line); }
 .portal-line.needs-look { border-color: var(--amber-line); }
 .line-head { display: flex; align-items: center; gap: 12px; }
 /* The "entered in portal" check: an empty ring until it's ticked, then a
@@ -784,9 +829,9 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
 .line-check {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
-  border: 1.5px solid rgba(255, 255, 255, 0.28); background: var(--field); color: rgba(255, 255, 255, 0.18);
+  border: 1.5px solid var(--check-line); background: var(--field); color: var(--check-ink);
 }
-.line-check[aria-pressed="true"] { background: var(--green-soft); border-color: rgba(109, 213, 140, 0.55); color: var(--green); }
+.line-check[aria-pressed="true"] { background: var(--green-soft); border-color: var(--green-line-hi); color: var(--green); }
 .line-title { flex: 1; min-width: 0; }
 .line-title h3 { margin: 0; font-size: 1.0625rem; font-weight: 700; color: var(--bright); overflow-wrap: anywhere; }
 .line-sub { margin: 1px 0 0; color: var(--muted); font-size: 0.8125rem; }
@@ -849,7 +894,7 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
 .week-totals { padding: 14px 16px; }
 .week-big { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
 .week-big > div { display: flex; flex-direction: column; }
-.week-big p { margin: 0; text-align: right; color: #c4c7c5; }
+.week-big p { margin: 0; text-align: right; color: var(--label); }
 .week-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
 .week-grid .info-row:nth-child(2) { border-top: 0; }
 .week-grid .info-row { padding: 8px 0; }
@@ -861,9 +906,9 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
   background: var(--glass); border: 1px solid var(--glass-line); color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 .week-day.is-future { cursor: default; opacity: 0.55; }
-.week-day.is-done { border-color: rgba(109, 213, 140, 0.38); }
+.week-day.is-done { border-color: var(--green-line); }
 .week-day-name { font-weight: 700; color: var(--bright); }
-.week-day-status { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #c4c7c5; font-size: 0.8125rem; }
+.week-day-status { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--label); font-size: 0.8125rem; }
 .week-day-hours { grid-column: 2; grid-row: 1 / span 2; font-size: 1.25rem; font-weight: 800; color: var(--bright); font-variant-numeric: tabular-nums; }
 .week-done { display: inline-flex; align-items: center; gap: 4px; color: var(--green); font-weight: 700; }
 
@@ -890,7 +935,7 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
 
 /* Unusual time (over 2 hours, or outside Mon–Fri 7 AM–5 PM): red time boxes
    and a red note while typing. The time can still be saved. */
-input.is-warn-time { border-color: rgba(242, 184, 181, 0.65); background: var(--red-soft); color: var(--bright); }
+input.is-warn-time { border-color: var(--red-line); background: var(--red-soft); color: var(--bright); }
 .time-warn {
   display: flex; gap: 8px; align-items: flex-start; margin: 0;
   padding: 10px 12px; border-radius: 12px; background: var(--red-soft); color: var(--red); font-size: 0.9375rem;
@@ -909,3 +954,139 @@ input.is-warn-time { border-color: rgba(242, 184, 181, 0.65); background: var(--
 /* The quiet tag on the "On the clock" bar. */
 .running-warn { flex: none; }
 .running-warn[hidden] { display: none; }
+
+/* ---- Themes, 0.8.0 ----
+   Work Hub (Dark) is the :root look above and stays the default. The three
+   Christmas themes are light glass: a bright page, white frosted cards with
+   a soft shadow, dark text, and holiday colors in the outlines, the hold
+   ring, the week fill, and the glow. The layout is the same in every theme.
+   js/theme-boot.js sets data-theme on <html> before the page draws. */
+
+:root { --meta-color: #131314; }
+
+/* Shared by the light themes. Each theme gives three colors as "r, g, b":
+   --page (background), --ink (text), and --accent (focus and chosen tint). */
+:root[data-theme="pine"], :root[data-theme="frost"], :root[data-theme="fireside"] {
+  color-scheme: light;
+  --bg: rgb(var(--page));
+  --glass: rgba(255, 255, 255, 0.66);
+  --glass-hi: rgba(255, 255, 255, 0.92);
+  --glass-line: rgba(var(--ink), 0.12);
+  --surface: #ffffff;
+  --sheet: rgba(var(--page), 0.94);
+  --field: rgba(var(--ink), 0.05);
+  --rule: rgba(var(--ink), 0.10);
+
+  --text: rgb(var(--ink));
+  --muted: rgba(var(--ink), 0.72);
+  --faint: rgba(var(--ink), 0.52);
+  --bright: rgb(var(--ink));
+  --label: rgba(var(--ink), 0.78);
+
+  --press: rgba(255, 255, 255, 0.94);
+  --chosen: rgba(var(--accent), 0.10);
+  --focus: rgb(var(--accent));
+
+  /* Status: the same darker tints in every light theme, so green, amber,
+     and red keep one meaning whatever the holiday colors are. */
+  --green: #17703a; --green-soft: rgba(23, 112, 58, 0.11);
+  --amber: #8a5700; --amber-soft: rgba(201, 151, 46, 0.18); --amber-line: rgba(166, 113, 0, 0.45);
+  --red: #b3261e;   --red-soft: rgba(179, 38, 30, 0.09);
+
+  --link-line: rgba(var(--ink), 0.35);
+  --line-hi: rgba(var(--ink), 0.20);
+  --holding: rgba(var(--accent), 0.09);
+  --track: rgba(var(--ink), 0.14);
+  --topbar-bg: rgba(var(--page), 0.74);
+  --tabbar-bg: rgba(var(--page), 0.84);
+  --running-bg: rgba(255, 255, 255, 0.88);
+  --running-line: rgba(var(--ink), 0.12);
+  --running-shadow: 0 8px 24px rgba(var(--ink), 0.16);
+  --sheet-head: rgba(var(--page), 0.97);
+  --scrim: rgba(var(--ink), 0.34);
+  --toast-ink: rgb(var(--page));
+  --toast-shadow: 0 8px 24px rgba(var(--ink), 0.28);
+  --card-shadow: 0 1px 2px rgba(var(--ink), 0.05), 0 6px 18px rgba(var(--ink), 0.05);
+  --green-line: rgba(23, 112, 58, 0.38);
+  --green-line-hi: rgba(23, 112, 58, 0.55);
+  --pulse-on: rgba(23, 112, 58, 0.45);
+  --pulse-off: rgba(23, 112, 58, 0);
+  --red-line: rgba(179, 38, 30, 0.50);
+  --check-line: rgba(var(--ink), 0.26);
+  --check-ink: rgba(var(--ink), 0.22);
+  --lane: rgba(var(--ink), 0.05);
+  --tl-other: rgba(var(--ink), 0.15);
+  --tl-new: rgb(var(--ink)); --tl-new-ink: rgb(var(--page));
+  --tl-stripe-a: rgba(var(--accent), 0.30); --tl-stripe-b: rgba(var(--accent), 0.08);
+  --tl-edge: rgb(var(--accent));
+  --key-stripe-a: rgba(var(--accent), 0.45); --key-stripe-b: rgba(var(--accent), 0.12);
+}
+
+/* Winter Pine & Cranberry: snow white, evergreen and champagne-gold glow. */
+:root[data-theme="pine"] {
+  --page: 247, 249, 248; --ink: 24, 34, 32; --accent: 20, 107, 78;
+  --meta-color: #f7f9f8;
+  --status-strip: #123d30;
+  --toast-bg: #1d2a26; --toast-action: #f0c560;
+  --rainbow: linear-gradient(90deg, #146b4e, #b92b3b 50%, #c9972e);
+  --rainbow-soft: linear-gradient(90deg, rgba(20, 107, 78, 0.30), rgba(185, 43, 59, 0.22) 50%, rgba(201, 151, 46, 0.30));
+  --ring-1: #146b4e; --ring-2: #b92b3b; --ring-3: #c9972e; --ring-4: #146b4e;
+  --stripe: linear-gradient(#146b4e, #b92b3b, #c9972e);
+  --glow:
+    radial-gradient(26% 20% at 14% 90%, rgba(201, 151, 46, 0.40), transparent 72%),
+    radial-gradient(24% 18% at 40% 92%, rgba(20, 107, 78, 0.30), transparent 72%),
+    radial-gradient(24% 18% at 64% 90%, rgba(185, 43, 59, 0.14), transparent 72%),
+    radial-gradient(24% 22% at 88% 88%, rgba(20, 107, 78, 0.34), transparent 72%),
+    radial-gradient(26% 18% at 84% 14%, rgba(201, 151, 46, 0.14), transparent 72%),
+    radial-gradient(20% 16% at 16% 13%, rgba(20, 107, 78, 0.08), transparent 72%);
+}
+
+/* Nordic Frost & Holly: ice white, winter-sky and mint glow, a hint of berry. */
+:root[data-theme="frost"] {
+  --page: 244, 247, 250; --ink: 20, 32, 48; --accent: 27, 107, 82;
+  --meta-color: #f4f7fa;
+  --status-strip: #142030;
+  --toast-bg: #18263a; --toast-action: #a9cbf2;
+  --rainbow: linear-gradient(90deg, #1b6b52, #c62828 50%, #6f93c4);
+  --rainbow-soft: linear-gradient(90deg, rgba(27, 107, 82, 0.28), rgba(198, 40, 40, 0.18) 50%, rgba(111, 147, 196, 0.34));
+  --ring-1: #1b6b52; --ring-2: #c62828; --ring-3: #6f93c4; --ring-4: #1b6b52;
+  --stripe: linear-gradient(#1b6b52, #c62828, #6f93c4);
+  --glow:
+    radial-gradient(26% 20% at 14% 90%, rgba(111, 160, 214, 0.40), transparent 72%),
+    radial-gradient(24% 18% at 40% 92%, rgba(120, 200, 175, 0.34), transparent 72%),
+    radial-gradient(22% 16% at 64% 91%, rgba(198, 40, 40, 0.12), transparent 72%),
+    radial-gradient(24% 22% at 88% 88%, rgba(111, 160, 214, 0.38), transparent 72%),
+    radial-gradient(26% 18% at 84% 14%, rgba(111, 160, 214, 0.16), transparent 72%),
+    radial-gradient(20% 16% at 16% 13%, rgba(120, 200, 175, 0.12), transparent 72%);
+}
+
+/* Fireside Cream & Gold: warm ivory, candlelight-gold and evergreen glow. */
+:root[data-theme="fireside"] {
+  --page: 250, 248, 243; --ink: 35, 31, 27; --accent: 31, 94, 67;
+  --meta-color: #faf8f3;
+  --status-strip: #2b211a;
+  --toast-bg: #2b241e; --toast-action: #e9b949;
+  --rainbow: linear-gradient(90deg, #b8860b, #8e1f32 50%, #1f5e43);
+  --rainbow-soft: linear-gradient(90deg, rgba(184, 134, 11, 0.32), rgba(142, 31, 50, 0.20) 50%, rgba(31, 94, 67, 0.28));
+  --ring-1: #b8860b; --ring-2: #8e1f32; --ring-3: #1f5e43; --ring-4: #b8860b;
+  --stripe: linear-gradient(#b8860b, #8e1f32, #1f5e43);
+  --glow:
+    radial-gradient(26% 20% at 14% 90%, rgba(214, 160, 40, 0.42), transparent 72%),
+    radial-gradient(24% 18% at 40% 92%, rgba(31, 94, 67, 0.26), transparent 72%),
+    radial-gradient(22% 16% at 64% 91%, rgba(142, 31, 50, 0.12), transparent 72%),
+    radial-gradient(24% 22% at 88% 88%, rgba(214, 160, 40, 0.36), transparent 72%),
+    radial-gradient(26% 18% at 84% 14%, rgba(214, 160, 40, 0.14), transparent 72%),
+    radial-gradient(20% 16% at 16% 13%, rgba(31, 94, 67, 0.08), transparent 72%);
+}
+
+/* Settings → Appearance: four dots preview each theme (page plus accents). */
+.swatches { display: inline-flex; gap: 4px; margin-top: 2px; }
+.swatches i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--glass-line); }
+.swatches i:nth-child(1) { background: var(--sw1); }
+.swatches i:nth-child(2) { background: var(--sw2); }
+.swatches i:nth-child(3) { background: var(--sw3); }
+.swatches i:nth-child(4) { background: var(--sw4); }
+.sw-workhub { --sw1: #131314; --sw2: #4285f4; --sw3: #ea4335; --sw4: #fbbc04; }
+.sw-pine { --sw1: #f7f9f8; --sw2: #146b4e; --sw3: #b92b3b; --sw4: #c9972e; }
+.sw-frost { --sw1: #f4f7fa; --sw2: #1b6b52; --sw3: #c62828; --sw4: #6f93c4; }
+.sw-fireside { --sw1: #faf8f3; --sw2: #b8860b; --sw3: #8e1f32; --sw4: #1f5e43; }

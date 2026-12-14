@@ -1,5 +1,5 @@
 import { icons } from '../icons.js';
-import { esc, heading, isStandalone, plural, prefs, shortDate, toast } from '../ui.js';
+import { THEMES, applyTheme, esc, getTheme, heading, isStandalone, plural, prefs, shortDate, toast } from '../ui.js';
 import { checkForUpdate, getVersion } from '../sw-client.js';
 import { openSheet } from '../sheet.js';
 import * as store from '../store.js';
@@ -43,7 +43,22 @@ export async function render(el) {
     : `<p>No code book yet. Load the code book file to fill the service code and client lists.</p>
        <div class="button-row"><button class="button" type="button" data-action="load-codebook">${icons.upload(18)} Load code book</button></div>`;
 
+  const theme = getTheme();
+  const themeChoices = THEMES.map((t) => `<label class="choice">
+        <input type="radio" name="theme" value="${esc(t.id)}" ${t.id === theme ? 'checked' : ''}>
+        <span class="choice-body">
+          <span class="choice-title">${esc(t.name)}</span>
+          <span class="choice-sub">${esc(t.sub)}</span>
+          <span class="swatches sw-${esc(t.id)}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </span>
+      </label>`).join('');
+
   el.innerHTML = `${heading('Settings')}
+    <section class="card" id="appearance-card">
+      <h2>Appearance</h2>
+      <p class="muted small">Changes the look on this device only. Your time, backups, and sync aren’t affected.</p>
+      <fieldset class="choices"><legend class="sr-only">Theme</legend>${themeChoices}</fieldset>
+    </section>
     ${syncCardHtml(sync)}
     <section class="card" id="codebook-card">
       <h2>Code book</h2>
@@ -90,6 +105,10 @@ export async function render(el) {
     </section>`;
 
   wireSyncCard(el);
+
+  el.querySelectorAll('input[name="theme"]').forEach((input) => input.addEventListener('change', () => {
+    if (input.checked) applyTheme(input.value, { save: true });
+  }));
 
   getVersion().then((version) => {
     const target = el.querySelector('#app-version');
