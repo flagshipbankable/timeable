@@ -955,26 +955,32 @@ input.is-warn-time { border-color: var(--red-line); background: var(--red-soft);
 .running-warn { flex: none; }
 .running-warn[hidden] { display: none; }
 
-/* ---- Themes, 0.8.0 ----
+/* ---- Themes, 0.8.0 (made more distinct in 0.8.1) ----
    Work Hub (Dark) is the :root look above and stays the default. The three
-   Christmas themes are light glass: a bright page, white frosted cards with
-   a soft shadow, dark text, and holiday colors in the outlines, the hold
-   ring, the week fill, and the glow. The layout is the same in every theme.
+   Christmas themes are light glass with the same layout. Each one has its
+   own character, so they're easy to tell apart at a glance:
+   - its own page tint (sage green, icy blue, warm parchment), which also
+     tints the glass cards,
+   - its own deep color for the top bar (pine, midnight navy, garnet), which
+     also sits behind the iPhone time and battery,
+   - its own accent for chosen things and focus (pine, steel blue, garnet),
+   - its own glow, top and bottom, and its own holiday outline colors.
    js/theme-boot.js sets data-theme on <html> before the page draws. */
 
 :root { --meta-color: #131314; }
 
-/* Shared by the light themes. Each theme gives three colors as "r, g, b":
-   --page (background), --ink (text), and --accent (focus and chosen tint). */
+/* Shared by the light themes. Each theme gives its colors as "r, g, b":
+   --page (background), --card (glass tint), --ink (text), --accent (focus
+   and chosen tint), and --band (top bar). */
 :root[data-theme="pine"], :root[data-theme="frost"], :root[data-theme="fireside"] {
   color-scheme: light;
   --bg: rgb(var(--page));
-  --glass: rgba(255, 255, 255, 0.66);
-  --glass-hi: rgba(255, 255, 255, 0.92);
-  --glass-line: rgba(var(--ink), 0.12);
-  --surface: #ffffff;
-  --sheet: rgba(var(--page), 0.94);
-  --field: rgba(var(--ink), 0.05);
+  --glass: rgba(var(--card), 0.72);
+  --glass-hi: rgba(var(--card), 0.95);
+  --glass-line: rgba(var(--ink), 0.13);
+  --surface: rgb(var(--card));
+  --sheet: rgba(var(--page), 0.95);
+  --field: rgba(var(--ink), 0.055);
   --rule: rgba(var(--ink), 0.10);
 
   --text: rgb(var(--ink));
@@ -983,8 +989,8 @@ input.is-warn-time { border-color: var(--red-line); background: var(--red-soft);
   --bright: rgb(var(--ink));
   --label: rgba(var(--ink), 0.78);
 
-  --press: rgba(255, 255, 255, 0.94);
-  --chosen: rgba(var(--accent), 0.10);
+  --press: rgba(var(--card), 0.96);
+  --chosen: rgba(var(--accent), 0.13);
   --focus: rgb(var(--accent));
 
   /* Status: the same darker tints in every light theme, so green, amber,
@@ -994,19 +1000,21 @@ input.is-warn-time { border-color: var(--red-line); background: var(--red-soft);
   --red: #b3261e;   --red-soft: rgba(179, 38, 30, 0.09);
 
   --link-line: rgba(var(--ink), 0.35);
-  --line-hi: rgba(var(--ink), 0.20);
-  --holding: rgba(var(--accent), 0.09);
+  --line-hi: rgba(var(--accent), 0.35);
+  --holding: rgba(var(--accent), 0.10);
   --track: rgba(var(--ink), 0.14);
-  --topbar-bg: rgba(var(--page), 0.74);
-  --tabbar-bg: rgba(var(--page), 0.84);
-  --running-bg: rgba(255, 255, 255, 0.88);
-  --running-line: rgba(var(--ink), 0.12);
-  --running-shadow: 0 8px 24px rgba(var(--ink), 0.16);
+  --topbar-bg: rgba(var(--band), 0.96);
+  --status-strip: rgb(var(--band));
+  --tabbar-bg: rgba(var(--page), 0.86);
+  --running-bg: rgba(var(--card), 0.92);
+  --running-line: rgba(var(--accent), 0.22);
+  --running-shadow: 0 8px 24px rgba(var(--ink), 0.18);
   --sheet-head: rgba(var(--page), 0.97);
-  --scrim: rgba(var(--ink), 0.34);
-  --toast-ink: rgb(var(--page));
+  --scrim: rgba(var(--ink), 0.36);
+  --toast-bg: rgb(var(--band));
+  --toast-ink: #ffffff;
   --toast-shadow: 0 8px 24px rgba(var(--ink), 0.28);
-  --card-shadow: 0 1px 2px rgba(var(--ink), 0.05), 0 6px 18px rgba(var(--ink), 0.05);
+  --card-shadow: 0 1px 2px rgba(var(--ink), 0.06), 0 6px 18px rgba(var(--ink), 0.06);
   --green-line: rgba(23, 112, 58, 0.38);
   --green-line-hi: rgba(23, 112, 58, 0.55);
   --pulse-on: rgba(23, 112, 58, 0.45);
@@ -1022,61 +1030,83 @@ input.is-warn-time { border-color: var(--red-line); background: var(--red-soft);
   --key-stripe-a: rgba(var(--accent), 0.45); --key-stripe-b: rgba(var(--accent), 0.12);
 }
 
-/* Winter Pine & Cranberry: snow white, evergreen and champagne-gold glow. */
+/* The top bar is a deep holiday color in the light themes, so its text
+   and the desktop tab pills switch to light on dark. Redefining the
+   variables here keeps every rule inside it unchanged. */
+:root[data-theme="pine"] .topbar, :root[data-theme="frost"] .topbar, :root[data-theme="fireside"] .topbar {
+  --bright: #ffffff;
+  --text: rgba(255, 255, 255, 0.92);
+  --muted: rgba(255, 255, 255, 0.78);
+  --glass: rgba(255, 255, 255, 0.10);
+  --glass-line: rgba(255, 255, 255, 0.20);
+  --chosen: rgba(255, 255, 255, 0.18);
+  --focus: #ffffff;
+  border-bottom-color: transparent;
+}
+
+/* Brighter holiday colors for the outlines and the brand dot on the dark bar. */
+:root[data-theme="pine"] .topbar { --rainbow: linear-gradient(90deg, #f0c560, #ef8a96); }
+:root[data-theme="frost"] .topbar { --rainbow: linear-gradient(90deg, #a9cbf2, #ff8a80); }
+:root[data-theme="fireside"] .topbar { --rainbow: linear-gradient(90deg, #f2c75a, #f4a3ad); }
+
+/* Winter Pine & Cranberry: frosted sage page, deep pine bar, cranberry and
+   champagne-gold outlines, evergreen glow. */
 :root[data-theme="pine"] {
-  --page: 247, 249, 248; --ink: 24, 34, 32; --accent: 20, 107, 78;
-  --meta-color: #f7f9f8;
-  --status-strip: #123d30;
-  --toast-bg: #1d2a26; --toast-action: #f0c560;
-  --rainbow: linear-gradient(90deg, #146b4e, #b92b3b 50%, #c9972e);
-  --rainbow-soft: linear-gradient(90deg, rgba(20, 107, 78, 0.30), rgba(185, 43, 59, 0.22) 50%, rgba(201, 151, 46, 0.30));
+  --page: 230, 239, 233; --card: 250, 253, 251; --ink: 16, 42, 34;
+  --accent: 20, 107, 78; --band: 18, 61, 48;
+  --meta-color: #123d30;
+  --toast-action: #f0c560;
+  --rainbow: linear-gradient(90deg, #146b4e, #b92b3b 55%, #c9972e);
+  --rainbow-soft: linear-gradient(90deg, rgba(20, 107, 78, 0.42), rgba(185, 43, 59, 0.24) 55%, rgba(201, 151, 46, 0.34));
   --ring-1: #146b4e; --ring-2: #b92b3b; --ring-3: #c9972e; --ring-4: #146b4e;
   --stripe: linear-gradient(#146b4e, #b92b3b, #c9972e);
   --glow:
-    radial-gradient(26% 20% at 14% 90%, rgba(201, 151, 46, 0.40), transparent 72%),
-    radial-gradient(24% 18% at 40% 92%, rgba(20, 107, 78, 0.30), transparent 72%),
-    radial-gradient(24% 18% at 64% 90%, rgba(185, 43, 59, 0.14), transparent 72%),
-    radial-gradient(24% 22% at 88% 88%, rgba(20, 107, 78, 0.34), transparent 72%),
-    radial-gradient(26% 18% at 84% 14%, rgba(201, 151, 46, 0.14), transparent 72%),
-    radial-gradient(20% 16% at 16% 13%, rgba(20, 107, 78, 0.08), transparent 72%);
+    radial-gradient(30% 22% at 10% 92%, rgba(20, 107, 78, 0.55), transparent 72%),
+    radial-gradient(26% 18% at 42% 94%, rgba(201, 151, 46, 0.40), transparent 72%),
+    radial-gradient(24% 18% at 68% 92%, rgba(185, 43, 59, 0.22), transparent 72%),
+    radial-gradient(28% 24% at 92% 88%, rgba(20, 107, 78, 0.50), transparent 72%),
+    radial-gradient(30% 20% at 88% 12%, rgba(20, 107, 78, 0.30), transparent 72%),
+    radial-gradient(24% 18% at 12% 14%, rgba(201, 151, 46, 0.22), transparent 72%);
 }
 
-/* Nordic Frost & Holly: ice white, winter-sky and mint glow, a hint of berry. */
+/* Nordic Frost & Holly: icy blue page, midnight-navy bar, steel-blue accent
+   with holly-red and silver outlines, cold winter-sky glow. */
 :root[data-theme="frost"] {
-  --page: 244, 247, 250; --ink: 20, 32, 48; --accent: 27, 107, 82;
-  --meta-color: #f4f7fa;
-  --status-strip: #142030;
-  --toast-bg: #18263a; --toast-action: #a9cbf2;
-  --rainbow: linear-gradient(90deg, #1b6b52, #c62828 50%, #6f93c4);
-  --rainbow-soft: linear-gradient(90deg, rgba(27, 107, 82, 0.28), rgba(198, 40, 40, 0.18) 50%, rgba(111, 147, 196, 0.34));
-  --ring-1: #1b6b52; --ring-2: #c62828; --ring-3: #6f93c4; --ring-4: #1b6b52;
-  --stripe: linear-gradient(#1b6b52, #c62828, #6f93c4);
+  --page: 226, 235, 246; --card: 248, 251, 255; --ink: 17, 33, 56;
+  --accent: 44, 92, 140; --band: 22, 38, 66;
+  --meta-color: #162642;
+  --toast-action: #a9cbf2;
+  --rainbow: linear-gradient(90deg, #2c5c8c, #8fb3dc 40%, #c62828);
+  --rainbow-soft: linear-gradient(90deg, rgba(44, 92, 140, 0.40), rgba(143, 179, 220, 0.42) 45%, rgba(198, 40, 40, 0.18));
+  --ring-1: #2c5c8c; --ring-2: #8fb3dc; --ring-3: #c62828; --ring-4: #2c5c8c;
+  --stripe: linear-gradient(#2c5c8c, #8fb3dc, #c62828);
   --glow:
-    radial-gradient(26% 20% at 14% 90%, rgba(111, 160, 214, 0.40), transparent 72%),
-    radial-gradient(24% 18% at 40% 92%, rgba(120, 200, 175, 0.34), transparent 72%),
-    radial-gradient(22% 16% at 64% 91%, rgba(198, 40, 40, 0.12), transparent 72%),
-    radial-gradient(24% 22% at 88% 88%, rgba(111, 160, 214, 0.38), transparent 72%),
-    radial-gradient(26% 18% at 84% 14%, rgba(111, 160, 214, 0.16), transparent 72%),
-    radial-gradient(20% 16% at 16% 13%, rgba(120, 200, 175, 0.12), transparent 72%);
+    radial-gradient(30% 22% at 10% 92%, rgba(96, 150, 214, 0.55), transparent 72%),
+    radial-gradient(26% 18% at 40% 94%, rgba(170, 205, 240, 0.60), transparent 72%),
+    radial-gradient(22% 16% at 66% 92%, rgba(198, 40, 40, 0.14), transparent 72%),
+    radial-gradient(28% 24% at 92% 88%, rgba(96, 150, 214, 0.50), transparent 72%),
+    radial-gradient(32% 22% at 82% 10%, rgba(140, 180, 230, 0.45), transparent 72%),
+    radial-gradient(26% 18% at 14% 14%, rgba(200, 225, 250, 0.55), transparent 72%);
 }
 
-/* Fireside Cream & Gold: warm ivory, candlelight-gold and evergreen glow. */
+/* Fireside Cream & Gold: warm parchment page, garnet bar, gold-led outlines,
+   candlelight glow. */
 :root[data-theme="fireside"] {
-  --page: 250, 248, 243; --ink: 35, 31, 27; --accent: 31, 94, 67;
-  --meta-color: #faf8f3;
-  --status-strip: #2b211a;
-  --toast-bg: #2b241e; --toast-action: #e9b949;
-  --rainbow: linear-gradient(90deg, #b8860b, #8e1f32 50%, #1f5e43);
-  --rainbow-soft: linear-gradient(90deg, rgba(184, 134, 11, 0.32), rgba(142, 31, 50, 0.20) 50%, rgba(31, 94, 67, 0.28));
-  --ring-1: #b8860b; --ring-2: #8e1f32; --ring-3: #1f5e43; --ring-4: #b8860b;
-  --stripe: linear-gradient(#b8860b, #8e1f32, #1f5e43);
+  --page: 246, 236, 218; --card: 255, 250, 240; --ink: 46, 29, 20;
+  --accent: 142, 31, 50; --band: 96, 22, 38;
+  --meta-color: #601626;
+  --toast-action: #f2c75a;
+  --rainbow: linear-gradient(90deg, #c8920e, #8e1f32 55%, #1f5e43);
+  --rainbow-soft: linear-gradient(90deg, rgba(214, 160, 40, 0.50), rgba(142, 31, 50, 0.22) 55%, rgba(31, 94, 67, 0.22));
+  --ring-1: #c8920e; --ring-2: #8e1f32; --ring-3: #1f5e43; --ring-4: #c8920e;
+  --stripe: linear-gradient(#c8920e, #8e1f32, #1f5e43);
   --glow:
-    radial-gradient(26% 20% at 14% 90%, rgba(214, 160, 40, 0.42), transparent 72%),
-    radial-gradient(24% 18% at 40% 92%, rgba(31, 94, 67, 0.26), transparent 72%),
-    radial-gradient(22% 16% at 64% 91%, rgba(142, 31, 50, 0.12), transparent 72%),
-    radial-gradient(24% 22% at 88% 88%, rgba(214, 160, 40, 0.36), transparent 72%),
-    radial-gradient(26% 18% at 84% 14%, rgba(214, 160, 40, 0.14), transparent 72%),
-    radial-gradient(20% 16% at 16% 13%, rgba(31, 94, 67, 0.08), transparent 72%);
+    radial-gradient(30% 22% at 10% 92%, rgba(230, 160, 40, 0.60), transparent 72%),
+    radial-gradient(26% 18% at 40% 94%, rgba(200, 90, 30, 0.30), transparent 72%),
+    radial-gradient(22% 16% at 66% 92%, rgba(142, 31, 50, 0.22), transparent 72%),
+    radial-gradient(28% 24% at 92% 88%, rgba(230, 160, 40, 0.55), transparent 72%),
+    radial-gradient(30% 20% at 86% 12%, rgba(230, 170, 60, 0.35), transparent 72%),
+    radial-gradient(24% 18% at 12% 14%, rgba(142, 31, 50, 0.14), transparent 72%);
 }
 
 /* Settings → Appearance: four dots preview each theme (page plus accents). */
@@ -1087,6 +1117,6 @@ input.is-warn-time { border-color: var(--red-line); background: var(--red-soft);
 .swatches i:nth-child(3) { background: var(--sw3); }
 .swatches i:nth-child(4) { background: var(--sw4); }
 .sw-workhub { --sw1: #131314; --sw2: #4285f4; --sw3: #ea4335; --sw4: #fbbc04; }
-.sw-pine { --sw1: #f7f9f8; --sw2: #146b4e; --sw3: #b92b3b; --sw4: #c9972e; }
-.sw-frost { --sw1: #f4f7fa; --sw2: #1b6b52; --sw3: #c62828; --sw4: #6f93c4; }
-.sw-fireside { --sw1: #faf8f3; --sw2: #b8860b; --sw3: #8e1f32; --sw4: #1f5e43; }
+.sw-pine { --sw1: #e6efe9; --sw2: #123d30; --sw3: #b92b3b; --sw4: #c9972e; }
+.sw-frost { --sw1: #e2ebf6; --sw2: #162642; --sw3: #8fb3dc; --sw4: #c62828; }
+.sw-fireside { --sw1: #f6ecda; --sw2: #601626; --sw3: #c8920e; --sw4: #1f5e43; }

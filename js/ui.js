@@ -143,9 +143,9 @@ export const prefs = {
 // keep its list of ids in step with this one.
 export const THEMES = [
   { id: 'workhub', name: 'Work Hub (Dark)', sub: 'Dark frosted glass with soft Google-colored light. The default.' },
-  { id: 'pine', name: 'Winter Pine & Cranberry', sub: 'Snow white with pine, cranberry, and champagne gold.' },
-  { id: 'frost', name: 'Nordic Frost & Holly', sub: 'Ice white with spruce, holly red, and winter-sky blue.' },
-  { id: 'fireside', name: 'Fireside Cream & Gold', sub: 'Warm ivory with holiday gold, garnet, and forest pine.' },
+  { id: 'pine', name: 'Winter Pine & Cranberry', sub: 'Frosted sage with a deep pine bar, cranberry, and champagne gold.' },
+  { id: 'frost', name: 'Nordic Frost & Holly', sub: 'Icy blue with a midnight-navy bar, steel blue, and holly red.' },
+  { id: 'fireside', name: 'Fireside Cream & Gold', sub: 'Warm parchment with a garnet bar, candlelight gold, and pine.' },
 ];
 export const DEFAULT_THEME = 'workhub';
 
