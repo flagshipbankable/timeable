@@ -1,7 +1,7 @@
 // timeable service worker: keeps the app's files for offline use and
 // announces new versions. Bump VERSION on every release. Changing this line
 // changes this file, which is how every browser notices an update.
-const VERSION = '0.8.1';
+const VERSION = '0.8.2';
 const CACHE = `timeable-${VERSION}`;
 
 // Every file the app needs to open offline. Paths are relative because the
@@ -43,6 +43,13 @@ const ASSETS = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
+  './icons/icon-192-winter.png',
+  './icons/icon-512-winter.png',
+  './icons/icon-maskable-512-winter.png',
+  './icons/apple-touch-icon-winter.png',
+  './icons/winter-pine.svg',
+  './icons/winter-frost.svg',
+  './icons/winter-fireside.svg',
 ];
 
 self.addEventListener('install', (event) => {
