@@ -193,6 +193,11 @@ a { color: var(--bright); text-decoration-color: var(--link-line); text-underlin
   min-height: 44px;
 }
 .brand-mark { border-radius: 8px; }
+/* The Christmas themes swap in a winter version of the mark (0.8.2). Two
+   elements instead of changing the image's src, so the right one shows from
+   the first paint. The Home Screen icon can't follow (iOS keeps the icon it
+   saved when the app was added). */
+.brand-mark-winter { display: none; width: 32px; height: 32px; flex: none; background: var(--brand-mark) center / cover no-repeat;; box-shadow: 0 0 0 1px var(--brand-mark-ring); }
 .brand-word { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
 .brand-dot { background: var(--rainbow); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
@@ -1043,6 +1048,14 @@ input.is-warn-time { border-color: var(--red-line); background: var(--red-soft);
   --focus: #ffffff;
   border-bottom-color: transparent;
 }
+
+/* A thin light edge so the winter mark stands out from the bar behind it. */
+:root { --brand-mark-ring: rgba(255, 255, 255, 0.24); }
+:root[data-theme="pine"] { --brand-mark: url("../icons/winter-pine.svg"); }
+:root[data-theme="frost"] { --brand-mark: url("../icons/winter-frost.svg"); }
+:root[data-theme="fireside"] { --brand-mark: url("../icons/winter-fireside.svg"); }
+:root[data-theme="pine"] .brand img.brand-mark, :root[data-theme="frost"] .brand img.brand-mark, :root[data-theme="fireside"] .brand img.brand-mark { display: none; }
+:root[data-theme="pine"] .brand-mark-winter, :root[data-theme="frost"] .brand-mark-winter, :root[data-theme="fireside"] .brand-mark-winter { display: block; }
 
 /* Brighter holiday colors for the outlines and the brand dot on the dark bar. */
 :root[data-theme="pine"] .topbar { --rainbow: linear-gradient(90deg, #f0c560, #ef8a96); }

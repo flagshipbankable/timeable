@@ -2,7 +2,7 @@
 
 Spec and working rules for timeable's maintainer (built with Claude; maintained with Gemini Dec 2–3, 2026, then back with Claude at Josh's request). **Public file:** no names, credentials, employer details, job codes, client or referral partner names, or real data. Use placeholders.
 
-**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go; it cut this file off after section 5 and wrapped README.md in a code block, both repaired in 0.6.0. Dec 3: maintenance returned to Claude. Phase 6 (0.6.0: unusual-time warnings, Start at chips when editing the running session, and Add past time beside the Desk and Day titles) planned with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; Josh checked it on the iPhone and work laptop the same day ("looking great"). Phase 7 (0.7.0: activity summaries that merge action words, like "Emailed A, B, and C") agreed with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; waiting for his check on the iPhone and work laptop. 0.7.1 (summary wording fix) published Dec 8. Themes (0.8.0: a Settings → Appearance picker with Work Hub (Dark) as the default plus three light Christmas themes, same layout) planned by Josh with Gemini and reviewed and built by Claude Dec 14, and published Dec 14 on his OK. Dec 15: Josh found the three Christmas themes too alike; 0.8.1 gives each its own page tint, top-bar color, accent, and glow; published Dec 15 on his OK; waiting for his check on the iPhone and work laptop.
+**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go; it cut this file off after section 5 and wrapped README.md in a code block, both repaired in 0.6.0. Dec 3: maintenance returned to Claude. Phase 6 (0.6.0: unusual-time warnings, Start at chips when editing the running session, and Add past time beside the Desk and Day titles) planned with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; Josh checked it on the iPhone and work laptop the same day ("looking great"). Phase 7 (0.7.0: activity summaries that merge action words, like "Emailed A, B, and C") agreed with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; waiting for his check on the iPhone and work laptop. 0.7.1 (summary wording fix) published Dec 8. Themes (0.8.0: a Settings → Appearance picker with Work Hub (Dark) as the default plus three light Christmas themes, same layout) planned by Josh with Gemini and reviewed and built by Claude Dec 14, and published Dec 14 on his OK. Dec 15: Josh found the three Christmas themes too alike; 0.8.1 gives each its own page tint, top-bar color, accent, and glow; published Dec 15 on his OK; Josh: "the themes look GREAT" (Dec 15). 0.8.2 (winter icons: a winter top-bar logo per Christmas theme, and the Frost winter Home Screen icon, Josh's picks Dec 15) built Dec 15 and published Dec 15 on his OK; waiting for him to re-add the app on iPhone.
 
 ## 1. Overview
 
@@ -128,6 +128,8 @@ Each portal line has: **Client**, **Service code**, **Hours**, **Travel hours**,
   * `js/theme-boot.js` is a plain script in `<head>` that sets `data-theme` before the first paint (module scripts run too late, and the Content Security Policy blocks inline scripts). Its list of theme ids must match `THEMES` in `js/ui.js`.
   * The iPhone status bar: the Apple status-bar meta tag stays `black-translucent` (white time and battery over the page). iOS reads it only when the app is added to the Home Screen, and Apple now asks sites to remove it (WebKit bug 317153), but removing it would mean reinstalling the app, and iOS 26 ignores `theme-color` for Home Screen apps. So light themes use a dark top bar whose color also fills the strip behind the status bar (`--status-strip`, the height of the top safe area). `theme-color` is still updated for browsers that use it.
   * The manifest's launch colors stay dark, since they can't change per device.
+  * **Winter icons** (0.8.2, Josh, Dec 15): in the Christmas themes the top-bar logo is a winter version of the mark (`icons/winter-pine.svg`, `winter-frost.svg`, `winter-fireside.svg`: the hourglass and "t" recolored, with snowflakes), shown by CSS so it's right from the first paint. Work Hub (Dark) keeps the original logo.
+  * The **Home Screen icon** is one for everyone, whatever the theme: for winter it's the Frost design (navy, icy hourglass, snowflakes), in `icons/*-winter.png` (192, 512, maskable 512 with the art at 84%, Apple 180), linked from `index.html` and the manifest. iOS saves a Home Screen web app's icon when it's added and never refreshes it, so Josh must delete and re-add timeable to see it, after a backup and with his sync settings at hand (deleting the app erases its data on the phone). Chrome on desktop may show the change on its own or under "Review app update". New file names make the change detectable. **To go back in spring:** point `index.html` and the manifest at the original `icon-*.png` and `apple-touch-icon.png` (still in the repo), bump the version, and re-add on iPhone.
 * App icon (Josh, Nov 20): the original timeable hourglass-and-"t" mark on a plain dark background (no glow or ring behind it). The hourglass carries the Google colors (blue to green, top to bottom) and the "t" is bright white (0.4.2). Source: `icons/icon-source.svg`.
 
 **App basics**
@@ -205,7 +207,8 @@ timeable/
 │                           settings, codes (code book editor, #codes),
 │                           and sync-settings (the Sync section of Settings)
 ├── fonts/                  timeable-sans.woff2 (trimmed Google Sans Flex), OFL.txt, README.md
-├── icons/                  app icons: 192, 512, maskable 512, Apple 180, and icon-source.svg
+├── icons/                  app icons: 192, 512, maskable 512, Apple 180, and icon-source.svg;
+│                           winter Home Screen set (*-winter.png) and top-bar marks (winter-*.svg)
 ├── .nojekyll               serve files as-is on GitHub Pages
 ├── README.md
 └── CLAUDE.md
@@ -366,7 +369,13 @@ the ability to reach, client names, client data, or client information.
 - [x] Test: all four themes at phone and desktop sizes, live switching,
       theme before first paint, offline reload, no console errors
 - [x] Josh's OK to publish 0.8.1 (Dec 15, 8:56 AM)
-- [ ] Josh's check on the iPhone and work laptop
+- [x] Josh's check of 0.8.1 on the iPhone (Dec 15: "the themes look GREAT")
+- [x] 0.8.2: winter top-bar logo per Christmas theme; Frost winter Home Screen
+      icon (Josh chose to swap it, knowing it means re-adding on iPhone)
+- [x] Test: top bars in all four themes (Work Hub unchanged), icon files
+      served, offline reload, update from live 0.8.1, no console errors
+- [x] Josh's OK to publish 0.8.2 (Dec 15, 9:48 PM)
+- [ ] Josh: back up, delete and re-add timeable on iPhone, set up sync again
 
 ### Coworkers — set aside Nov 19
 - [ ] Only if Josh brings it back: plan sign-in, sync service, shared code book
@@ -444,3 +453,8 @@ the ability to reach, client names, client data, or client information.
   (pine, midnight navy, garnet) that also sits behind the iPhone time and
   battery, its own accent, and a stronger glow. Work Hub (Dark) unchanged.
   No change to saved data, backups, sync, or connections.
+- 0.8.2 — Dec 15, 2026 — Winter icons: each Christmas theme shows a winter
+  logo in the top bar, and the Home Screen icon is a winter design (navy,
+  icy hourglass, snowflakes). On iPhone the new Home Screen icon appears
+  only after deleting and re-adding the app. No change to saved data,
+  backups, sync, or connections.
