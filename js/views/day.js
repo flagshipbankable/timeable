@@ -151,7 +151,7 @@ function lineCard(line, i, nowMs) {
           <h3>${esc(line.name)}</h3>
           <p class="line-sub">${line.code ? (line.billable ? 'Billable' : 'Non-billable') : 'No code yet'}${line.entered ? ' · Entered' : ''}${line.edited ? ' · Summary edited' : ''}</p>
         </div>
-        <div class="line-hours"><span class="line-hours-value">${hoursText(line.hours)}</span><span class="line-hours-unit">hours</span></div>
+        <div class="line-hours"><span class="line-hours-value">${hoursText(line.worked)}</span><span class="line-hours-unit">${line.worked !== line.hours ? 'worked' : 'hours'}</span></div>
       </div>
       ${lineTags(line)}
       ${breakdownText(line) ? `<p class="line-breakdown">${esc(breakdownText(line))}</p>` : ''}
