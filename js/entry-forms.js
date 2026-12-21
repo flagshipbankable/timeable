@@ -18,6 +18,7 @@ import {
 import { MINUTE, floorMinute, planDelete } from './timeline.js';
 import { adjustedSummary, previewText, saveTime } from './adjust.js';
 import { timeWarnings } from './warnings.js';
+import { INSIDE_FROM, hoursText, roundToQuarter } from './portal.js';
 import { openTaskForm, sortTasks } from './views/tasks.js';
 
 const CUSTOM_TASK = '__custom__';
@@ -67,6 +68,27 @@ function showWarnings(el, fields, warnings) {
   el.hidden = !warnings.length;
   el.innerHTML = warnings.length
     ? `${icons.warn(18)}<span>${warnings.map((w) => esc(w.text)).join(' ')}</span>` : '';
+}
+
+// Travel and prep sit inside a session's clocked time (from INSIDE_FROM
+// on), so together they can't be more than the session, rounded to the
+// quarter hour the way its line will be. Returns a message, or ''.
+function extrasProblem(form, times) {
+  if (times.error || !times.end || times.workDate < INSIDE_FROM) return '';
+  const { values, errors } = readExtras(extrasFromForm(form));
+  if (errors.length) return '';
+  const inside = Math.round(((values.travelHours || 0) + (values.prepHours || 0)) * 100) / 100;
+  const clocked = roundToQuarter(times.end - times.start);
+  if (inside <= clocked) return '';
+  return `Travel and prep (${hoursText(inside)}) are more than this session (${hoursText(clocked)} hours). They’re part of the session’s time, so they have to fit inside it.`;
+}
+
+function showExtrasProblem(form, message) {
+  const el = form.querySelector('.extras-warn');
+  [form.travelHours, form.prepHours].forEach((f) => f.classList.toggle('is-warn-time', Boolean(message)));
+  el.hidden = !message;
+  el.innerHTML = message ? `${icons.warn(18)}<span>${esc(message)}</span>` : '';
+  if (message) form.querySelector('details.extras').open = true;
 }
 
 // "Are you sure?" before saving unusual time. Resolves 'ok', 'edit' (only
@@ -394,6 +416,7 @@ export async function openEntryForm({ entry = null, workDate, taskId } = {}) {
         const c = candidate();
         showPreview(conflict, c ? previewText(c, allEntries, Date.now()) : null);
         showWarnings(warn, [form.startTime, form.endTime], warningsNow());
+        showExtrasProblem(form, extrasProblem(form, times));
       };
 
       form.task.addEventListener('change', () => {
@@ -404,7 +427,7 @@ export async function openEntryForm({ entry = null, workDate, taskId } = {}) {
         if (custom) form.customName.focus();
         refresh();
       });
-      ['workDate', 'startTime', 'endTime'].forEach((name) => {
+      ['workDate', 'startTime', 'endTime', 'travelHours', 'prepHours'].forEach((name) => {
         form[name].addEventListener('input', refresh);
         form[name].addEventListener('change', refresh);
       });
@@ -441,6 +464,8 @@ export async function openEntryForm({ entry = null, workDate, taskId } = {}) {
 
         const extras = readExtras(extrasFromForm(form));
         if (extras.errors.length) return error.show(extras.errors[0]);
+        const tooMuch = extrasProblem(form, times);
+        if (tooMuch) return error.show(tooMuch, form.travelHours);
 
         const warnings = timesChanged() ? warningsNow() : [];
         if (warnings.length) {

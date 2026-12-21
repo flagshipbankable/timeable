@@ -5,10 +5,19 @@
 // client, so sessions with a different code or client make their own line.
 // Sessions are added up to the exact minute, and only the line's total is
 // rounded: to the nearest quarter hour, with exactly halfway rounding up.
+//
+// Travel and prep hours are part of a session's clocked time, not extra
+// (Josh, Dec 21, 2026). From INSIDE_FROM on, a line's Hours is its rounded
+// clock time minus its travel and prep, so Hours + Travel + Prep is the time
+// actually worked. Earlier days keep the old math: Josh already adjusted
+// those by hand, so their lines must not change.
 
 import { entryMs } from './time.js';
 
 const QUARTER_MS = 15 * 60000;
+
+// The first work date where travel and prep count inside the clocked time.
+export const INSIDE_FROM = '2026-12-11';
 
 // Rounded portal hours for an exact total, e.g. 114 minutes → 2.
 export function roundToQuarter(ms) {
@@ -302,6 +311,14 @@ function makeLine(key, list, nowMs, tasksById) {
   const task = latest.taskId ? tasksById.get(latest.taskId) : null;
   const ms = list.reduce((sum, e) => sum + entryMs(e, nowMs), 0);
   const sum = (field) => round2(list.reduce((s, e) => s + (Number(e[field]) || 0), 0));
+  const clockHours = roundToQuarter(ms);
+  const travelHours = sum('travelHours');
+  const prepHours = sum('prepHours');
+  const inside = String(latest.workDate || '') >= INSIDE_FROM;
+  // Travel and prep that don't fit inside the clocked time leave Hours at
+  // 0.00 and flag the line, rather than going below zero.
+  const left = round2(clockHours - travelHours - prepHours);
+  const hours = inside ? Math.max(0, left) : clockHours;
   return {
     key,
     name: latest.taskName,
@@ -311,9 +328,15 @@ function makeLine(key, list, nowMs, tasksById) {
     billable: Boolean(latest.code && latest.billable),
     client: latest.client || '',
     ms,
-    hours: roundToQuarter(ms),
-    travelHours: sum('travelHours'),
-    prepHours: sum('prepHours'),
+    clockHours,
+    inside,
+    hours,
+    travelHours,
+    prepHours,
+    // Total time worked on this line, the way the portal's daily Total
+    // counts it.
+    worked: round2(hours + travelHours + prepHours),
+    overClock: inside && left < 0,
     miles: sum('miles'),
     expenses: sum('expenses'),
     destination: uniqueItems(list.map((e) => String(e.destination || '').trim()).filter(Boolean)).join('; '),
@@ -408,7 +431,10 @@ export function applyMarks(lines, marksByLine = new Map()) {
       entered,
       changes,
       flags: {
-        zero: line.hours === 0,
+        // Hours can rightly be 0.00 when a session was all travel or prep,
+        // so only clocked time that rounds away is flagged.
+        zero: line.clockHours === 0,
+        overClock: Boolean(line.overClock),
         noCode: !line.code,
         noSummary: !withSummary.summary.trim(),
         changed: changes.length > 0,
@@ -428,6 +454,7 @@ export function orphanMarks(lines, marks) {
 // entered yet and has something the portal won't accept as is. Once Josh
 // marks it entered, he has decided, so it stops counting.
 export const needsLook = (line) => line.flags.changed
+  || line.flags.overClock
   || (!line.entered && (line.flags.zero || line.flags.noCode || line.flags.noSummary));
 
 // ---- Totals, from the rounded lines, the way the portal adds them up
@@ -452,6 +479,8 @@ export function dayTotals(lines) {
     hours: billable + nonBillable,
     travelHours: sum('travelHours'),
     prepHours: sum('prepHours'),
+    // Total time worked: Hours plus travel and prep.
+    worked: sum('worked'),
     miles: sum('miles'),
     expenses: sum('expenses'),
     exactMs,

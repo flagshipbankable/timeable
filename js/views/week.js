@@ -29,10 +29,10 @@ function dayRow(d, today) {
   const live = t.running ? '<span class="tag tag-live"><span class="pulse" aria-hidden="true"></span> On the clock</span>' : '';
   const inner = `<span class="week-day-name">${esc(formatDay(d.date))}${d.date === today ? ' <span class="tag">Today</span>' : ''}</span>
       <span class="week-day-status">${status}${look}${live}</span>
-      <span class="week-day-hours">${future || !t.lines ? '<span class="muted">—</span>' : hoursText(t.hours)}</span>`;
+      <span class="week-day-hours">${future || !t.lines ? '<span class="muted">—</span>' : hoursText(t.worked)}</span>`;
   if (future) return `<li><div class="week-day is-future">${inner}</div></li>`;
   return `<li><button class="week-day fill-sweep fill-soft${t.lines && t.entered === t.lines ? ' is-done' : ''}" type="button" data-day="${d.date}" style="--p:${pct}%"
-      aria-label="${esc(`${formatDay(d.date)}: ${hoursText(t.hours)} hours, ${t.entered} of ${t.lines} lines entered`)}">${inner}</button></li>`;
+      aria-label="${esc(`${formatDay(d.date)}: ${hoursText(t.worked)} hours worked, ${t.entered} of ${t.lines} lines entered`)}">${inner}</button></li>`;
 }
 
 function totalsCard(w, target) {

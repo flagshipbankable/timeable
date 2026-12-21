@@ -2,7 +2,7 @@
 
 Spec and working rules for timeable's maintainer (built with Claude; maintained with Gemini Dec 2–3, 2026, then back with Claude at Josh's request). **Public file:** no names, credentials, employer details, job codes, client or referral partner names, or real data. Use placeholders.
 
-**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go; it cut this file off after section 5 and wrapped README.md in a code block, both repaired in 0.6.0. Dec 3: maintenance returned to Claude. Phase 6 (0.6.0: unusual-time warnings, Start at chips when editing the running session, and Add past time beside the Desk and Day titles) planned with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; Josh checked it on the iPhone and work laptop the same day ("looking great"). Phase 7 (0.7.0: activity summaries that merge action words, like "Emailed A, B, and C") agreed with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; waiting for his check on the iPhone and work laptop. 0.7.1 (summary wording fix) published Dec 8. Themes (0.8.0: a Settings → Appearance picker with Work Hub (Dark) as the default plus three light Christmas themes, same layout) planned by Josh with Gemini and reviewed and built by Claude Dec 14, and published Dec 14 on his OK. Dec 15: Josh found the three Christmas themes too alike; 0.8.1 gives each its own page tint, top-bar color, accent, and glow; published Dec 15 on his OK; Josh: "the themes look GREAT" (Dec 15). 0.8.2 (winter icons: a winter top-bar logo per Christmas theme, and the Frost winter Home Screen icon, Josh's picks Dec 15) built Dec 15 and published Dec 15 on his OK; waiting for him to re-add the app on iPhone.
+**Status:** Approved Nov 14, 2026. v0.3.1 (Phases 1–3, including Josh's review changes) published Nov 14, 2026. (0.3.0 was never published.) Plan changed Nov 19, 2026: sync moves up to Phase 4 and goes through a private GitHub repo with on-device encryption; portal lines move to Phase 5; coworkers are set aside. Phase 4 (0.4.0) published Nov 20, 2026; waiting for Josh to create the data repo and check sync on his iPhone and laptop. 0.4.1 (the Work Hub look, font, and icon) published Nov 20, 2026 on Josh's OK; he checks it with 0.4.0's sync. 0.4.2 (icon tweak) published Nov 20 on Josh's OK. Josh set up the data repo and confirmed sync works on both devices (Nov 23). Phase 5 (0.5.0, portal lines and the week view) built Nov 23 on Josh's go (lines per task) and published Nov 23 on his OK; waiting for his check on the iPhone and work laptop. Maintenance moved to Gemini on Dec 2, 2026; 0.5.1 (docs-only cleanup of CLAUDE.md and README.md) published Dec 2, 2026 on Josh's go; it cut this file off after section 5 and wrapped README.md in a code block, both repaired in 0.6.0. Dec 3: maintenance returned to Claude. Phase 6 (0.6.0: unusual-time warnings, Start at chips when editing the running session, and Add past time beside the Desk and Day titles) planned with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; Josh checked it on the iPhone and work laptop the same day ("looking great"). Phase 7 (0.7.0: activity summaries that merge action words, like "Emailed A, B, and C") agreed with Josh Dec 3, built Dec 3, and published Dec 3 on his OK; waiting for his check on the iPhone and work laptop. 0.7.1 (summary wording fix) published Dec 8. Themes (0.8.0: a Settings → Appearance picker with Work Hub (Dark) as the default plus three light Christmas themes, same layout) planned by Josh with Gemini and reviewed and built by Claude Dec 14, and published Dec 14 on his OK. Dec 15: Josh found the three Christmas themes too alike; 0.8.1 gives each its own page tint, top-bar color, accent, and glow; published Dec 15 on his OK; Josh: "the themes look GREAT" (Dec 15). 0.8.2 (winter icons: a winter top-bar logo per Christmas theme, and the Frost winter Home Screen icon, Josh's picks Dec 15) built Dec 15 and published Dec 15 on his OK; waiting for him to re-add the app on iPhone. 0.9.0 (travel and prep count inside a session's clocked time, from Dec 11, 2026 on; the Day header shows one Total worked) agreed with Josh Dec 21 and built Dec 21; waiting for his OK to publish.
 
 ## 1. Overview
 
@@ -65,6 +65,9 @@ Each portal line has: **Client**, **Service code**, **Hours**, **Travel hours**,
 * A session that runs past midnight counts on the day it started.
 * Every entry keeps a copy of its task name, service code, code label, and billable status from the moment it was logged.
 * Optional per-entry fields: client (if different from the task's), notes for the activity summary, travel hours, prep hours, miles, destination, and expenses.
+* **Travel and prep are inside the clocked time** (0.9.0, Josh, Dec 21): the travel and prep hours on a session are part of that session's time, not extra. Example: a session from 1:00 to 2:00 PM with 0.25 travel and 0.25 prep is a portal line of Hours 0.50, Travel 0.25, Prep 0.25, and 1.00 worked.
+  * This applies to work dates from **Friday, Dec 11, 2026** on (`INSIDE_FROM` in `js/portal.js`). Josh adjusted earlier days by hand, so their lines keep the old math (Hours from the clock alone) and lines entered then aren't flagged.
+  * The form's "Travel, prep, miles, and expenses" section says so. On a finished session, travel plus prep can't be more than the session's length (rounded to the quarter hour): the boxes turn red while typing and saving is refused with the reason.
 
 **Unusual-time warnings** (0.6.0; Josh, Nov 23 and Dec 3). Two checks, in `js/warnings.js`: a session **longer than 2 hours**, and **any part** of a session outside **Monday–Friday, 7:00 AM–5:00 PM** (fixed; ending at exactly 5:00 or starting at exactly 7:00 is fine). They're warnings, not rules: the time can always be saved.
 * Forms (Add past time, Edit session, Edit current session, and both Start at forms) turn the time boxes red and say what's unusual while you type.
@@ -86,18 +89,19 @@ Each portal line has: **Client**, **Service code**, **Hours**, **Travel hours**,
   * Lines entered, or summaries edited, before 0.7.0 aren't flagged as changed just because the wording rules changed: the old wording of the same notes counts as current. A real change to the notes is still flagged.
 * The summary can be edited for that one line on that day. The edit is kept until reset ("Use the built text"); if the day's notes change afterward, the line says so.
 * **Rounding (approved):** round each line's total to the nearest quarter hour. Exactly halfway (7.5 minutes past a quarter) rounds up.
+* **Hours on a line** (0.9.0): the line's rounded clock time minus its travel and prep, so Hours + Travel + Prep is the time worked. When travel or prep is used, the line says how it adds up ("0.50 hours + 0.25 travel + 0.25 prep = 1.00 worked"). Hours can rightly be 0.00 when a session was all travel or prep; only clocked time that rounds to 0.00 is flagged. If travel and prep are more than the clocked time (for example after a split, or a running timer), Hours shows 0.00 and the line is flagged, even if it was entered.
 * A line that rounds to 0.00 (under 7.5 minutes for the day — shown as "under 8 min" because sessions use whole minutes) stays visible and is flagged, so short time never disappears silently. Josh decides what to do with it.
 * Client on a line: the task's default, unless sessions that day used a different client. Different clients make separate lines.
 * Copy buttons for each field (the service code button copies the number only), and a checkmark for "entered in portal" on each line. Copying uses the Clipboard API straight from the tap, with the older copy command as a fallback.
 * If an entered line changes later, it says what changed (for example "Hours: 1.00 → 1.25") and asks: Keep checkmark or Uncheck.
 * If an entered line disappears (its sessions were moved, recoded, or deleted), a notice names it so the portal can be fixed, with Clear.
-* Lines needing a look: rounds to 0.00, no service code, no activity summary (until entered), or changed since entered.
+* Lines needing a look: rounds to 0.00, no service code, no activity summary (until entered), changed since entered, or travel and prep more than the clocked time.
 * Each line lists the sessions behind it (time, length, notes); tapping one opens it to edit. The day's full session list stays below the lines.
 * While a timer runs on the day, the lines redraw each minute.
-* Day header shows Billable / Non-billable / Total from the rounded lines, exactly as the portal will show them, plus the unrounded total for comparison.
+* Day header (0.9.0, Josh, Dec 21): one big **Total worked** (each line's Hours + Travel + Prep, the portal's daily Total), with "Made up of 1.50 hours + 0.25 travel + 0.25 prep" under it when travel or prep is used, plus the clocked time before rounding. Billable and Non-billable were taken off the header at Josh's request; they stay on each line and in the week's totals.
 
 **Week view**
-* Each day's rounded total, with checkmark progress per day (the row fills as lines are entered) and a count of lines to check. Tap a day to open it.
+* Each day's total worked (0.9.0: Hours + Travel + Prep), with checkmark progress per day (the row fills as lines are entered) and a count of lines to check. Tap a day to open it.
 * Weekly totals matching the payroll export, measured against a 40-hour target (Monday–Sunday): Billable, Non-billable, Hours (billable plus non-billable), Travel, Prep, Total (Hours plus Travel and Prep), Expenses, and Miles, plus the exact total. Previous weeks via the arrows. *(The Total definition is the maintainer's reading of the export; Josh to confirm.)*
 
 **Sync between iPhone and laptop** (Phase 4; plan drafted Nov 19)
@@ -377,6 +381,24 @@ the ability to reach, client names, client data, or client information.
 - [x] Josh's OK to publish 0.8.2 (Dec 15, 9:48 PM)
 - [ ] Josh: back up, delete and re-add timeable on iPhone, set up sync again
 
+### Travel and prep inside the clocked time — 0.9.0
+- [x] Plan agreed with Josh (Dec 21): Hours = rounded clock time minus
+      travel and prep, from Dec 11, 2026 on; earlier days unchanged; Day
+      header shows only Total worked, with a clear breakdown
+- [x] Line math in `js/portal.js`; form hint and travel-plus-prep check;
+      over-the-clock flag; Day header and Week day rows show time worked
+- [x] Test: unit checks (10 groups: Josh's example, Dec 10 unchanged,
+      rounding first, split sessions, all-travel lines, over the clock,
+      0–600 minutes without extras unchanged, entered lines before and
+      after Dec 11, 3,000 random sessions)
+- [x] Test: headless Chrome at phone and desktop (24 checks: update from
+      live 0.8.2 with data kept, Dec 11 lines and header, copy button gives
+      0.50, Dec 10 unchanged and not flagged, over-the-clock tag, form
+      warning and refused save, Week totals, offline reload, no console
+      errors); Nordic Frost theme look
+- [ ] Josh's OK to publish
+- [ ] Josh's check with Friday, Dec 11 on the iPhone and work laptop
+
 ### Coworkers — set aside Nov 19
 - [ ] Only if Josh brings it back: plan sign-in, sync service, shared code book
       (direction noted Dec 3 under "Later")
@@ -458,3 +480,11 @@ the ability to reach, client names, client data, or client information.
   icy hourglass, snowflakes). On iPhone the new Home Screen icon appears
   only after deleting and re-adding the app. No change to saved data,
   backups, sync, or connections.
+- 0.9.0 — Dec 21, 2026 — Travel and prep count inside a session's time:
+  from Friday, Dec 11, 2026 on, a portal line's Hours is its rounded clock
+  time minus its travel and prep, and the line shows how it adds up. The
+  Day header shows one Total worked with what it's made up of (Billable and
+  Non-billable moved off the header), and the Week screen's days show time
+  worked, so travel and prep no longer count twice toward 40 hours. Travel
+  plus prep can't be more than a finished session. Earlier days are
+  unchanged. No change to saved data, backups, sync, or connections.
