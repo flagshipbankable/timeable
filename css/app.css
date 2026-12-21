@@ -818,9 +818,10 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
 .fill-soft::before { opacity: 0.45; }
 .portal-head { padding: 14px 16px; }
 .portal-head-title { margin: 0 0 6px; color: var(--label); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
-.portal-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.portal-totals > div { display: flex; flex-direction: column; min-width: 0; }
-.portal-totals .total-value { font-size: 1.6rem; }
+.portal-total { display: flex; flex-direction: column; min-width: 0; }
+.portal-total .total-value { font-size: 2rem; }
+.portal-breakdown { margin-top: 2px; color: var(--bright); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.line-breakdown { margin: 4px 0 0; color: var(--label); font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .portal-head-sub { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 0; color: var(--label); font-size: 0.8125rem; }
 .portal-head-sub > span { display: inline-flex; align-items: center; gap: 4px; }
 
@@ -918,7 +919,8 @@ body.has-running .toast { bottom: calc(var(--tabbar-height) + env(safe-area-inse
 .week-done { display: inline-flex; align-items: center; gap: 4px; color: var(--green); font-weight: 700; }
 
 @media (min-width: 900px) {
-  .portal-head .total-value, .line-hours-value { font-size: 1.75rem; }
+  .portal-head .total-value { font-size: 2.25rem; }
+  .line-hours-value { font-size: 1.75rem; }
   /* Laptop: client, code, and hours side by side, the summary across the
      bottom, so a whole line reads at a glance next to the portal. */
   .portal-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }

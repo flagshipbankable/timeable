@@ -56,12 +56,14 @@ export function extrasFieldsHtml(entry = {}) {
   const used = entry.travelHours || entry.prepHours || entry.miles || entry.expenses || entry.destination;
   return `<details class="extras" ${used ? 'open' : ''}>
       <summary>Travel, prep, miles, and expenses</summary>
+      <p class="hint extras-hint">Travel and prep are part of this session’s time, not extra. The line’s Hours on the Day screen go down by the travel and prep you enter.</p>
       <div class="form-two">
         <label>Travel hours<input name="travelHours" type="text" inputmode="decimal" placeholder="0.00" value="${esc(amount(entry.travelHours))}"></label>
         <label>Prep hours<input name="prepHours" type="text" inputmode="decimal" placeholder="0.00" value="${esc(amount(entry.prepHours))}"></label>
         <label>Miles<input name="miles" type="text" inputmode="decimal" placeholder="0.00" value="${esc(amount(entry.miles))}"></label>
         <label>Expenses ($)<input name="expenses" type="text" inputmode="decimal" placeholder="0.00" value="${esc(amount(entry.expenses))}"></label>
       </div>
+      <p class="time-warn extras-warn" aria-live="polite" hidden></p>
       <label>Destination<input name="destination" type="text" maxlength="120" value="${esc(entry.destination || '')}" autocomplete="off"></label>
     </details>`;
 }

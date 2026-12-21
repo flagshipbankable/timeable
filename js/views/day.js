@@ -104,6 +104,7 @@ function copyValue(line, name) {
 function lineTags(line) {
   const tags = [];
   if (line.running) tags.push(`<span class="tag tag-live"><span class="pulse" aria-hidden="true"></span> On the clock</span>`);
+  if (line.flags.overClock) tags.push(`<span class="tag tag-warn">${icons.warn(12)} Travel and prep are more than the ${hoursText(line.clockHours)} hours logged</span>`);
   if (line.flags.zero) tags.push(`<span class="tag tag-warn">${icons.warn(12)} Rounds to 0.00 (under 8 min)</span>`);
   if (line.flags.noCode) tags.push(`<span class="tag tag-warn">${icons.warn(12)} No service code yet</span>`);
   if (line.flags.noSummary) tags.push(`<span class="tag tag-warn">${icons.warn(12)} Needs an activity summary</span>`);
@@ -153,6 +154,7 @@ function lineCard(line, i, nowMs) {
         <div class="line-hours"><span class="line-hours-value">${hoursText(line.hours)}</span><span class="line-hours-unit">hours</span></div>
       </div>
       ${lineTags(line)}
+      ${breakdownText(line) ? `<p class="line-breakdown">${esc(breakdownText(line))}</p>` : ''}
       ${changedPrompt(line, i)}
       <dl class="portal-fields">
         ${field(i, fk, 'client', 'Client', line.client)}
@@ -169,25 +171,37 @@ function lineCard(line, i, nowMs) {
     </article>`;
 }
 
+// One Total: the time worked, exactly as the portal's daily Total shows it
+// (Josh, Dec 21). Billable and non-billable stay on each line and in the
+// week's totals. When travel or prep is used, the breakdown underneath
+// spells out how Hours, Travel, and Prep add up to that Total.
+// Lines say "0.50 hours + 0.25 travel + 0.25 prep = 1.00 worked", since
+// their big number is Hours. The header's big number is already the time
+// worked, so it only says what that's made of.
+function breakdownText(t, { header = false } = {}) {
+  if (!t.travelHours && !t.prepHours) return '';
+  const parts = [`${hoursText(t.hours)} hours`];
+  if (t.travelHours) parts.push(`${hoursText(t.travelHours)} travel`);
+  if (t.prepHours) parts.push(`${hoursText(t.prepHours)} prep`);
+  return header ? `Made up of ${parts.join(' + ')}` : `${parts.join(' + ')} = ${hoursText(t.worked)} worked`;
+}
+
 function headCard(t, isToday, sessionCount) {
   const pct = t.lines ? Math.round((t.entered / t.lines) * 100) : 0;
-  const extras = [];
-  if (t.travelHours) extras.push(`travel ${hoursText(t.travelHours)}`);
-  if (t.prepHours) extras.push(`prep ${hoursText(t.prepHours)}`);
+  const breakdown = breakdownText(t, { header: true });
   const progress = !t.lines ? ''
     : t.entered === t.lines ? `${t.lines === 1 ? 'Line' : `All ${t.lines} lines`} entered ${icons.check(14)}`
       : `${t.entered} of ${plural(t.lines, 'line')} entered`;
   return `<section class="card portal-head fill-sweep fill-soft" style="--p:${pct}%" aria-label="Day totals">
       <p class="portal-head-title">Ready for the portal</p>
-      <div class="portal-totals">
-        <div><span class="total-label">Billable</span><span class="total-value">${hoursText(t.billable)}</span></div>
-        <div><span class="total-label">Non-billable</span><span class="total-value">${hoursText(t.nonBillable)}</span></div>
-        <div><span class="total-label">Total</span><span class="total-value">${hoursText(t.hours)}</span></div>
+      <div class="portal-total">
+        <span class="total-label">Total worked</span>
+        <span class="total-value">${hoursText(t.worked)}</span>
+        ${breakdown ? `<span class="portal-breakdown">${esc(breakdown)}</span>` : ''}
       </div>
       <p class="portal-head-sub">${progress ? `<span>${progress}</span>` : ''}
-        <span>Exact: ${esc(formatHM(t.exactMs))} (${decimalHours(t.exactMs)})${t.running ? ' so far' : ''}</span>
-        <span>${plural(sessionCount, 'session')}</span>
-        ${extras.length ? `<span>Plus ${esc(extras.join(', '))} hours</span>` : ''}</p>
+        <span>Clocked ${esc(formatHM(t.exactMs))} (${decimalHours(t.exactMs)}) before rounding${t.running ? ', so far' : ''}</span>
+        <span>${plural(sessionCount, 'session')}</span></p>
       <div class="sr-only" role="progressbar" aria-label="Lines entered" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"></div>
     </section>`;
 }
